@@ -117,8 +117,66 @@ class ModelsAndTrainingTest(unittest.TestCase):
             for fname in ("roc.png", "precision_recall.png", "score_bands.png", "efficiency.png", "efficiency_summary.csv"):
                 self.assertGreater((eval_dir / fname).stat().st_size, 0)
 
+            with (out_dir / "pca_variance.csv").open(encoding="utf-8", newline="") as handle:
+                pca_rows = list(csv.DictReader(handle))
+            self.assertEqual(len(pca_rows), metadata["pca_report"]["n_components"])
+            self.assertAlmostEqual(
+                float(pca_rows[-1]["cumulative_explained_variance"]),
+                metadata["pca_report"]["cumulative_explained_variance"],
+                places=6,
+            )
+
+            # Verify UI-style single-row inference with missing numeric + unseen categorical value.
+            single_row = val_df[prepared.feature_cols].iloc[[0]].copy()
+            single_row.iloc[0, single_row.columns.get_loc("annual_inc")] = np.nan
+            single_row.iloc[0, single_row.columns.get_loc("grade")] = "UNSEEN_GRADE"
+            for model_id in MODELS:
+                loaded_pipe = joblib.load(out_dir / "models" / f"{model_id}.joblib")
+                score = float(loaded_pipe.predict_proba(single_row)[0, 1])
+                self.assertTrue(np.isfinite(score) and 0.0 <= score <= 1.0, msg=model_id)
+
             policies = fit_policies(groups)
             self.assertIn(policies["model_id"], MODELS)
+
+    def test_frozen_models_score_held_out_split_for_evaluate(self):
+        prepared = load_and_prepare(FIXTURE_PATH, profile_name="lendingclub", seed=42, min_borrowers=50)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            splits_dir = root / "splits"
+            out_dir = root / "artifacts"
+            test_eval_dir = root / "test_eval"
+
+            export_prepared_data(prepared, splits_dir)
+            train_and_export(
+                train_df=prepared.splits["train"],
+                val_df=prepared.splits["validation"],
+                feature_cols=prepared.feature_cols,
+                output_dir=out_dir,
+                inference_repeats=2,
+            )
+            test_preds = out_dir / "test_predictions.csv"
+            subprocess.run(
+                [
+                    sys.executable, "-m", "src.score",
+                    str(splits_dir / "test_borrowers.csv"),
+                    "--models-dir", str(out_dir / "models"),
+                    "--metadata", str(out_dir / "run_metadata.json"),
+                    "--split", "test",
+                    "--output", str(test_preds),
+                ],
+                check=True,
+            )
+            subprocess.run(
+                [
+                    sys.executable, "-m", "src.evaluate",
+                    str(test_preds),
+                    "--split", "test",
+                    "--efficiency", str(out_dir / "efficiency.csv"),
+                    "--output", str(test_eval_dir),
+                ],
+                check=True,
+            )
+            self.assertGreater((test_eval_dir / "metrics.csv").stat().st_size, 0)
 
     def test_train_and_export_rejects_overlapping_splits(self):
         prepared = load_and_prepare(FIXTURE_PATH, profile_name="lendingclub", seed=42, min_borrowers=50)

@@ -35,7 +35,7 @@ class ModelConfig:
     incremental_pca_components: int = 32
     incremental_pca_batch_size: int = 2048
     use_incremental_pca: bool = False
-    logistic_max_iter: int = 1000
+    logistic_max_iter: int = 3000
     dt_max_depth: int = 6
     dt_min_samples_leaf: int = 5
     rf_estimators: int = 100
@@ -231,3 +231,11 @@ def extract_pca_report(pipeline: Pipeline) -> dict:
 def describe_model_settings(config: ModelConfig) -> dict:
     """Return serializable benchmark settings for run_metadata.json."""
     return asdict(config)
+
+
+def positive_scores(pipeline: Pipeline, X) -> np.ndarray:
+    """Compute positive-class probabilities and enforce finite [0, 1] bounds."""
+    scores = np.asarray(pipeline.predict_proba(X)[:, 1], dtype=np.float64)
+    if not np.all(np.isfinite(scores)) or np.any(scores < 0.0) or np.any(scores > 1.0):
+        raise ValueError("Predicted scores must be finite and within [0, 1]")
+    return scores
