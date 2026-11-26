@@ -14,6 +14,7 @@ from src.data import export_prepared_data, load_and_prepare
 from src.evaluate import MODELS, load_predictions
 from src.models import AdaptivePCA, ModelConfig, build_all_pipelines
 from src.preprocess import infer_feature_types
+from src.score import verify_manifest
 from src.train import train_and_export
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "synthetic_loans.csv"
@@ -161,6 +162,7 @@ class ModelsAndTrainingTest(unittest.TestCase):
                     str(splits_dir / "test_borrowers.csv"),
                     "--models-dir", str(out_dir / "models"),
                     "--metadata", str(out_dir / "run_metadata.json"),
+                    "--manifest", str(splits_dir / "split_manifest.csv"),
                     "--split", "test",
                     "--output", str(test_preds),
                 ],
@@ -177,6 +179,11 @@ class ModelsAndTrainingTest(unittest.TestCase):
                 check=True,
             )
             self.assertGreater((test_eval_dir / "metrics.csv").stat().st_size, 0)
+
+    def test_manifest_rejects_rows_from_a_different_split(self):
+        prepared = load_and_prepare(FIXTURE_PATH, profile_name="lendingclub", min_borrowers=50)
+        with self.assertRaisesRegex(ValueError, "do not match"):
+            verify_manifest(prepared.splits["validation"], prepared.manifest, "test")
 
     def test_train_and_export_rejects_overlapping_splits(self):
         prepared = load_and_prepare(FIXTURE_PATH, profile_name="lendingclub", seed=42, min_borrowers=50)

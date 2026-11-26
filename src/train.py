@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
 import platform
 from statistics import median
@@ -13,8 +12,9 @@ import time
 import joblib
 import numpy as np
 import pandas as pd
+from threadpoolctl import threadpool_limits
 
-from src.data import DATASET_PROFILES, load_and_prepare
+from src.data import DATASET_PROFILES, INTERNAL_RESERVED_COLS, load_and_prepare
 from src.evaluate import write_csv
 from src.models import (
     MODEL_IDS,
@@ -32,12 +32,6 @@ from src.preprocess import (
 )
 
 DEFAULT_THRESHOLD = 0.5
-
-
-def _configure_thread_env(threads: int) -> None:
-    value = str(threads)
-    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
-        os.environ[var] = value
 
 
 def _measure_warm_inference_ms(pipeline, X: pd.DataFrame, repeats: int) -> float:
@@ -72,25 +66,31 @@ def train_and_export(
         raise ValueError("threads must be >= 1")
     if demo_model_id not in MODEL_IDS:
         raise ValueError(f"Unknown demo_model_id: {demo_model_id}")
-
-    _configure_thread_env(cfg.threads)
+    if not feature_cols or len(feature_cols) != len(set(feature_cols)) or INTERNAL_RESERVED_COLS.intersection(feature_cols):
+        raise ValueError("Feature columns must be unique and exclude IDs, split and outcome fields")
+    if not 0 <= threshold <= 1:
+        raise ValueError("threshold must be within [0, 1]")
 
     for name, frame in (("train", train_df), ("validation", val_df)):
         if frame.empty:
             raise ValueError(f"{name} split is empty")
-        if frame["borrower_id"].isna().any() or not frame["borrower_id"].is_unique:
+        ids = frame["borrower_id"].astype("string").str.strip()
+        if ids.isna().any() or (ids == "").any() or not ids.is_unique:
             raise ValueError(f"{name} split must have unique non-missing borrower_id values")
-        if set(frame["target"].astype(int).unique()) != {0, 1}:
+        if set(pd.to_numeric(frame["target"], errors="coerce").unique()) != {0, 1}:
             raise ValueError(f"{name} split must contain both classes (0 and 1)")
 
-    if set(train_df["borrower_id"]) & set(val_df["borrower_id"]):
+    if set(train_df["borrower_id"].astype(str).str.strip()) & set(val_df["borrower_id"].astype(str).str.strip()):
         raise ValueError("train and validation borrower IDs must be disjoint")
+    for name, frame in (("train", train_df), ("validation", val_df)):
+        if "split" in frame and set(frame["split"]) != {name}:
+            raise ValueError(f"Expected only {name} rows")
 
     X_train = train_df[feature_cols].copy()
     y_train = train_df["target"].astype(int).to_numpy()
     X_val = val_df[feature_cols].copy()
     y_val = val_df["target"].astype(int).to_numpy()
-    val_ids = val_df["borrower_id"].astype(str).tolist()
+    val_ids = val_df["borrower_id"].astype(str).str.strip().tolist()
 
     num_cols, cat_cols = infer_feature_types(X_train, feature_cols)
     ind_cols = select_missing_indicator_cols(
@@ -128,22 +128,25 @@ def train_and_export(
     for model_id in MODEL_IDS:
         pipeline = pipelines[model_id]
         fit_start = time.perf_counter()
-        pipeline.fit(X_train, y_train)
+        with threadpool_limits(limits=cfg.threads):
+            pipeline.fit(X_train, y_train)
         fit_seconds = max(float(time.perf_counter() - fit_start), 1e-9)
 
         model_path = models_dir / f"{model_id}.joblib"
         joblib.dump(pipeline, model_path)
         model_size_mib = float(model_path.stat().st_size) / (1024.0 * 1024.0)
 
-        scores = positive_scores(pipeline, X_val)
-        inference_ms = _measure_warm_inference_ms(pipeline, X_val, repeats=inference_repeats)
+        with threadpool_limits(limits=cfg.threads):
+            scores = positive_scores(pipeline, X_val)
+            inference_ms = _measure_warm_inference_ms(pipeline, X_val, repeats=inference_repeats)
 
         if model_id == "pca_logistic":
             pca_report = extract_pca_report(pipeline)
 
         if model_id == demo_model_id:
             reloaded = joblib.load(model_path)
-            reloaded_scores = positive_scores(reloaded, X_val)
+            with threadpool_limits(limits=cfg.threads):
+                reloaded_scores = positive_scores(reloaded, X_val)
             demo_reload_diff = float(np.max(np.abs(scores - reloaded_scores)))
             if not np.allclose(scores, reloaded_scores, atol=1e-12):
                 raise AssertionError(
@@ -220,8 +223,8 @@ def train_and_export(
 def _load_split_frames(splits_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, list[str], dict]:
     train_path = splits_dir / "train_borrowers.csv"
     val_path = splits_dir / "validation_borrowers.csv"
-    train_df = pd.read_csv(train_path, low_memory=False)
-    val_df = pd.read_csv(val_path, low_memory=False)
+    train_df = pd.read_csv(train_path, low_memory=False, dtype={"borrower_id": "string"})
+    val_df = pd.read_csv(val_path, low_memory=False, dtype={"borrower_id": "string"})
     reserved = {"borrower_id", "split", "target"}
     feature_cols = [c for c in train_df.columns if c not in reserved]
     if [c for c in val_df.columns if c not in reserved] != feature_cols:
@@ -241,6 +244,7 @@ def main() -> None:
     )
     parser.add_argument("--profile", default="lendingclub", choices=sorted(DATASET_PROFILES))
     parser.add_argument("--min-borrowers", type=int, default=100_000)
+    parser.add_argument("--min-features", type=int, default=50, help="Minimum approved predictors for --raw-csv")
     parser.add_argument("--max-rows", type=int, default=120_000)
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts"))
     parser.add_argument("--seed", type=int, default=42)
@@ -270,6 +274,7 @@ def main() -> None:
             max_rows=args.max_rows,
             seed=args.seed,
             min_borrowers=args.min_borrowers,
+            min_features=args.min_features,
         )
         # Keep test rows untouched during training and validation scoring.
         train_df = prepared.splits["train"]

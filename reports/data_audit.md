@@ -8,10 +8,11 @@
   - *LendingClub (`wordsforthewise/lending-club`, `accepted_2007_to_2018Q4.csv`)*: `2,260,701` rows x `151` columns, but `member_id` is 100% null (`0` non-null values), failing the borrower-level key requirement.
   - *Bondora (`sid321axn/bondora-peer-to-peer-lending-loan-data`)*: `179,235` rows x `112` columns, no `PartyId` column, and `UserName` has `85,087` unique values (below `100,000`); direct `bondora.com` export is access-blocked (`403`).
   - *Home Credit Default Risk (`application_train.csv`)*: Selected as the conditional alternative. `SK_ID_CURR` is 100% populated and unique (`307,511` distinct application keys) with `120` decision-time source predictors (`>= 50` required). Note: `SK_ID_CURR` identifies a loan application rather than a cross-application person key; course sign-off on the application-level unit is tracked with Kabir Ahuja.
-- **Target definition**: `TARGET` (`1` = client with payment difficulties: late > X days on at least one of the first Y installments; `0` = all other settled/observed cases).
+- **Acceptance status**: Conditional. The course requirement for one row per borrower needs source evidence or explicit instructor approval of the application-level unit. The internal field `borrower_id` holds an application key for this profile.
+- **Target definition**: `TARGET` (`1` = payment difficulties, defined as a payment more than X days late on at least one of the first Y installments; `0` = all other cases in the source label).
 - **Raw shape**: 307,511 rows x 122 columns
-- **Excluded missing borrower key**: 0
-- **Excluded repeated borrower applications**: 0
+- **Excluded missing application key**: 0
+- **Repeated application keys**: 0. Repeat applicants cannot be identified from this key.
 - **Excluded unresolved outcomes**: 0
 - **Eligible distinct records**: 307,511 (adverse prevalence `0.0807`)
 - **Retained records**: 120,000 (adverse prevalence `0.0807`, stratified sample with `seed=42`; sampled to keep multi-model benchmarking, PCA, and boosting fits within laptop memory/runtime budgets while preserving exact target prevalence)
