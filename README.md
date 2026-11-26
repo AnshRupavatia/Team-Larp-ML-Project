@@ -24,7 +24,7 @@ Obtain `application_train.csv` through the [Home Credit competition data page](h
 ```powershell
 & $py -m src.data data/raw/application_train.csv --profile home_credit --output-dir artifacts/splits --features-out artifacts/feature_decisions.csv
 & $py -m src.eda artifacts/splits/train_borrowers.csv --output artifacts/run/eda
-& $py -m src.train --splits-dir artifacts/splits --output-dir artifacts/run --threads 1
+& $py -m src.train --splits-dir artifacts/splits --output-dir artifacts/run --threads 2
 $features = (Get-Content artifacts/run/run_metadata.json -Raw | ConvertFrom-Json).feature_cols
 & $py -m src.slices fit artifacts/splits/train_borrowers.csv --income AMT_INCOME_TOTAL --features $features --output artifacts/run/slice_rules.json
 & $py -m src.slices apply artifacts/splits/validation_borrowers.csv --rules artifacts/run/slice_rules.json --split validation --output artifacts/run/validation_slices.csv

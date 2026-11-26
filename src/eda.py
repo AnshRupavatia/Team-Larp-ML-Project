@@ -164,9 +164,9 @@ def plot_categorical_default_rates(
     if col is None:
         return None
 
+    categories = train_df[col].fillna("__missing__").astype(str)
     grouped = (
-        train_df.assign(_cat=train_df[col].fillna("__missing__").astype(str))
-        .groupby("_cat", observed=False)[target_col]
+        train_df[target_col].groupby(categories, observed=False)
         .agg(["count", "mean"])
         .sort_values("mean", ascending=True)
     )

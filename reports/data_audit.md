@@ -11,11 +11,12 @@
 - **Acceptance status**: Conditional. The course requirement for one row per borrower needs source evidence or explicit instructor approval of the application-level unit. The internal field `borrower_id` holds an application key for this profile.
 - **Target definition**: `TARGET` (`1` = payment difficulties, defined as a payment more than X days late on at least one of the first Y installments; `0` = all other cases in the source label).
 - **Raw shape**: 307,511 rows x 122 columns
+- **Reviewed file SHA-256**: `52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f`
 - **Excluded missing application key**: 0
 - **Repeated application keys**: 0. Repeat applicants cannot be identified from this key.
 - **Excluded unresolved outcomes**: 0
 - **Eligible distinct records**: 307,511 (adverse prevalence `0.0807`)
-- **Retained records**: 120,000 (adverse prevalence `0.0807`, stratified sample with `seed=42`; sampled to keep multi-model benchmarking, PCA, and boosting fits within laptop memory/runtime budgets while preserving exact target prevalence)
+- **Retained records**: 120,000 (adverse prevalence `0.080725` versus `0.080729` in the raw cohort, stratified sample with `seed=42`). Median income was 147,375 in the sample and 147,150 in the raw file. Cash loans represented 90.50% of the sample and 90.48% of the raw file. The subset limits the runtime of the seven-model benchmark.
 - **Retained source features**: 120 (`104` numeric, `16` categorical; `SK_ID_CURR` and `TARGET` excluded)
 
 ## 2. Sentinel Values, Missingness, and Preprocessing
