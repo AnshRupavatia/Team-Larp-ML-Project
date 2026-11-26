@@ -1,6 +1,7 @@
 """Streamlit demo for the saved loan-risk benchmark pipelines."""
 
 import csv
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -47,6 +48,32 @@ def demo_row(schema):
     return pd.DataFrame([values], columns=schema["feature_names"])
 
 
+def read_uploaded_csv(payload):
+    content = payload.decode("utf-8-sig")
+    try:
+        reader = csv.reader(StringIO(content), strict=True)
+        header = next(reader, [])
+        data = [row for row in reader if row]
+    except csv.Error as exc:
+        raise ValueError(f"Invalid CSV: {exc}") from exc
+    if not header:
+        raise ValueError("The CSV is empty. Download the example to see the required columns.")
+    if len(header) != len(set(header)):
+        raise ValueError("The CSV contains duplicate column names.")
+    if any(len(row) != len(header) for row in data):
+        raise ValueError("Every CSV row must have the same number of columns as the header.")
+    return pd.DataFrame(data, columns=header, dtype="string")
+
+
+def score_input(raw, schema, pipeline, threshold):
+    scores = positive_scores(pipeline, prepare_inputs(raw, schema))
+    return pd.DataFrame({
+        "row": np.arange(1, len(scores) + 1),
+        "score": scores,
+        "flag_at_threshold": scores >= threshold,
+    })
+
+
 @st.cache_resource
 def load_pipeline(path, modified_ns):
     # Load only locally generated artifacts. The timestamp invalidates stale models.
@@ -71,26 +98,17 @@ def main():
     model_id = st.selectbox("Model", models, format_func=DISPLAY_NAMES.get)
     threshold = float(meta["threshold"])
     sample = demo_row(schema)
-    st.download_button("Download example CSV", sample.to_csv(index=False), "example.csv", "text/csv")
+    st.download_button("Download example CSV", sample.to_csv(index=False), "example.csv", "text/csv", on_click="ignore")
     upload = st.file_uploader("Borrower input CSV", type="csv")
     use_sample = st.button("Score example")
     if upload is not None or use_sample:
         try:
-            if upload is None or use_sample:
-                raw = sample
-            else:
-                header = next(csv.reader(upload.getvalue().decode("utf-8-sig").splitlines()), [])
-                if len(header) != len(set(header)):
-                    raise ValueError("The CSV contains duplicate column names.")
-                raw = pd.read_csv(upload, dtype="string")
-            inputs = prepare_inputs(raw, schema)
+            raw = sample if upload is None or use_sample else read_uploaded_csv(upload.getvalue())
             path = ARTIFACTS / "models" / f"{model_id}.joblib"
-            scores = positive_scores(load_pipeline(path, path.stat().st_mtime_ns), inputs)
-            result = pd.DataFrame({"row": np.arange(1, len(scores) + 1), "score": scores,
-                                   "flag_at_threshold": scores >= threshold})
+            result = score_input(raw, schema, load_pipeline(path, path.stat().st_mtime_ns), threshold)
             st.caption(f"Flag threshold {threshold:.2f}")
             st.dataframe(result, hide_index=True)
-            st.download_button("Download scores", result.to_csv(index=False), "scores.csv", "text/csv")
+            st.download_button("Download scores", result.to_csv(index=False), "scores.csv", "text/csv", on_click="ignore")
         except (OSError, ValueError) as exc:
             st.error(str(exc))
 

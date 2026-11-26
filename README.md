@@ -45,3 +45,5 @@ If doing the optional extension, run the **fit** command in the [risk memo](repo
 ```
 
 Use `artifacts/run/test_predictions.csv` for the optional policy **compare** command. Keep run files in `artifacts/`. Add approved aggregate tables and figures, PCA retained variance, and interpretations to the [results report](reports/results.md). The app loads locally trained pipelines, offers a generated example and CSV upload, and displays downloadable scores and the benchmark results.
+
+To reproduce the timing sensitivity and missed-versus-caught tables, run `python -m src.review_evidence artifacts/home-credit artifacts/home-credit/review` with the completed Home Credit run. The run root must contain both `splits/` and `run/`. For the course presentation, use the [demo and viva rehearsal](reports/demo_viva.md).

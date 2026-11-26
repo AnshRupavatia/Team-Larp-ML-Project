@@ -7,9 +7,9 @@ FLAG_OWN_CAR,predictor,decision-time,keep,Available at underwriting decision tim
 FLAG_OWN_REALTY,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
 CNT_CHILDREN,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
 AMT_INCOME_TOTAL,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-AMT_CREDIT,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-AMT_ANNUITY,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-AMT_GOODS_PRICE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
+AMT_CREDIT,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
+AMT_ANNUITY,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
+AMT_GOODS_PRICE,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
 NAME_TYPE_SUITE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
 NAME_INCOME_TYPE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
 NAME_EDUCATION_TYPE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
@@ -40,9 +40,9 @@ REG_CITY_NOT_LIVE_CITY,predictor,decision-time,keep,Available at underwriting de
 REG_CITY_NOT_WORK_CITY,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
 LIVE_CITY_NOT_WORK_CITY,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
 ORGANIZATION_TYPE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-EXT_SOURCE_1,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-EXT_SOURCE_2,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-EXT_SOURCE_3,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
+EXT_SOURCE_1,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
+EXT_SOURCE_2,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
+EXT_SOURCE_3,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
 APARTMENTS_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
 BASEMENTAREA_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
 YEARS_BEGINEXPLUATATION_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.

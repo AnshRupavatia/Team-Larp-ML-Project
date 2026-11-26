@@ -17,6 +17,9 @@ SENTINEL_STRINGS = frozenset({"", "na", "n/a", "nan", "null", "none", "?", "inf"
 INTERNAL_RESERVED_COLS = frozenset({
     "borrower_id", "split", "target", "y_true", "y_pred", "score", "model_id", "threshold",
 })
+HOME_CREDIT_TIMING_UNCERTAIN = frozenset({
+    "AMT_CREDIT", "AMT_ANNUITY", "AMT_GOODS_PRICE", "EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3",
+})
 
 
 @dataclass(frozen=True)
@@ -329,12 +332,16 @@ def select_model_features(
             })
         else:
             feature_cols.append(col)
+            uncertain = profile.name == "home_credit" and col in HOME_CREDIT_TIMING_UNCERTAIN
             decisions.append({
                 "column_name": col,
                 "role": "predictor",
-                "earliest_availability": "decision-time",
+                "earliest_availability": "snapshot; exact timing unverified" if uncertain else "decision-time",
                 "decision": "keep",
-                "reason": "Available at underwriting decision time; retained as model input.",
+                "reason": (
+                    "Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run."
+                    if uncertain else "Treated as a decision-time input for the selected dataset profile."
+                ),
             })
 
     if not feature_cols:

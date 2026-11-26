@@ -41,6 +41,8 @@ XGBoost was selected before opening test results. It had the highest validation 
 
 The fitted PCA stage compressed 268 encoded inputs to 74 components and retained 95.04% of training variance. Relative to the paired Logistic Regression reference, PCA reduced dimensions but also reduced test ROC AUC by 0.0042 and AP by 0.0023. The fitted PCA preprocessing and projection increased serialized size for this implementation. The [component variance CSV](figures/evaluation/pca_variance.csv) contains the full curve.
 
+The [validation timing sensitivity](figures/evaluation/timing_sensitivity.csv) tested a narrower input set by removing six loan and external-score fields with unverified timing. XGBoost's ROC AUC fell from 0.7475 to 0.6691. The primary benchmark describes the full application snapshot, and the sensitivity run shows why a claim about earlier scoring would need additional evidence.
+
 ## B. Data and prediction visualization
 
 **Question:** How well do models rank adverse outcomes, and which training patterns help explain that separation?
@@ -80,5 +82,7 @@ At the shared cutoff, XGBoost caught 18 of 1,453 adverse cases and falsely flagg
 Training income cutoffs were 117,000 and 180,000. For XGBoost, misses were 509/519 in the low group, 552/559 in the middle group and 374/375 in the high group. Gradient Boosting missed 509/519, 553/559 and 374/375 respectively. These counts indicate that the cutoff is severe across all income groups. The high-income group had only one true positive for each of these two models, so small differences should be interpreted cautiously.
 
 In the group with more than 10% missing inputs, XGBoost missed 1,069/1,083 adverse cases and falsely flagged 5/11,253 non-adverse cases. In the group with no missing inputs, it missed all 35 adverse cases out of 522 applications. Missingness groups differ in size and prevalence, so counts alone cannot establish why models make mistakes or demonstrate fairness. The [all-model slice table](figures/evaluation/slice_errors.csv) gives both denominators for every group. Small outcome groups are flagged in the export.
+
+At the **0.1105 cutoff chosen on validation for the illustrative 10:1 cost ratio**, XGBoost caught 809 of 1,453 adverse cases (55.7% recall), and 809 of 4,015 flagged cases were adverse (20.1% precision). The median observed `EXT_SOURCE_2` was **0.314 in caught cases** and **0.576 in missed cases**. For `EXT_SOURCE_3`, the corresponding medians were **0.252** and **0.528**. Missed adverse cases looked less risky on these inputs, which is one plausible explanation for their lower scores. These are descriptive comparisons and cannot assign causes. At 0.50 only 18 adverse cases were caught, so that cutoff's feature summaries are much less stable. [Missed versus caught comparison with nonmissing denominators](figures/evaluation/adverse_case_comparison.csv)
 
 The [validation metrics](figures/evaluation/validation_metrics.csv) and [held-out metrics](figures/evaluation/test_metrics.csv) are aggregate exports from this run. The split tests this sample only. Generalization to a later period, other lenders, or repeat borrowers remains unverified.
