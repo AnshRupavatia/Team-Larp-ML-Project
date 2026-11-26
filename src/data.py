@@ -32,6 +32,8 @@ class DatasetProfile:
     negative_labels: tuple[str, ...]
     excluded_cols: frozenset[str] = field(default_factory=frozenset)
     percent_cols: frozenset[str] = field(default_factory=frozenset)
+    extra_sentinel_strings: frozenset[str] = field(default_factory=frozenset)
+    numeric_sentinels: dict[str, tuple[float, ...]] = field(default_factory=dict)
 
 
 DATASET_PROFILES: dict[str, DatasetProfile] = {
@@ -92,6 +94,8 @@ DATASET_PROFILES: dict[str, DatasetProfile] = {
         positive_labels=("1", "1.0"),
         negative_labels=("0", "0.0"),
         excluded_cols=frozenset({"SK_ID_CURR", "TARGET"}),
+        extra_sentinel_strings=frozenset({"xna"}),
+        numeric_sentinels={"DAYS_EMPLOYED": (365243, 365243.0)},
     ),
 }
 
@@ -129,15 +133,21 @@ class PreparedDataset:
     manifest: pd.DataFrame
 
 
-def clean_sentinels(df: pd.DataFrame, percent_cols: Iterable[str] = ()) -> pd.DataFrame:
-    """Normalize whitespace, documented sentinel strings, and optional percent strings."""
+def clean_sentinels(
+    df: pd.DataFrame,
+    percent_cols: Iterable[str] = (),
+    extra_sentinel_strings: Iterable[str] = (),
+    numeric_sentinels: dict[str, tuple[float, ...]] | None = None,
+) -> pd.DataFrame:
+    """Normalize whitespace, documented sentinel strings, numeric sentinels, and percent strings."""
     cleaned = df.copy()
     percent_set = set(percent_cols)
+    sentinel_strings = SENTINEL_STRINGS | {s.lower() for s in extra_sentinel_strings}
     for col in cleaned.columns:
         if pd.api.types.is_object_dtype(cleaned[col]) or pd.api.types.is_string_dtype(cleaned[col]):
             series = cleaned[col].astype("string").str.strip()
             lowered = series.str.lower()
-            series = series.mask(lowered.isin(SENTINEL_STRINGS), pd.NA)
+            series = series.mask(lowered.isin(sentinel_strings), pd.NA)
             if col in percent_set:
                 series = series.str.rstrip("%").str.strip()
                 cleaned[col] = pd.to_numeric(series, errors="coerce")
@@ -149,6 +159,10 @@ def clean_sentinels(df: pd.DataFrame, percent_cols: Iterable[str] = ()) -> pd.Da
                     cleaned[col] = numeric
                 else:
                     cleaned[col] = series.astype(object).where(series.notna(), np.nan)
+    if numeric_sentinels:
+        for col, values in numeric_sentinels.items():
+            if col in cleaned.columns and values:
+                cleaned[col] = pd.to_numeric(cleaned[col], errors="coerce").replace(list(values), np.nan)
     return cleaned
 
 
@@ -164,7 +178,12 @@ def prepare_cohort(
         if required_col not in raw_df.columns:
             raise ValueError(f"Missing required source column: {required_col}")
 
-    df = clean_sentinels(raw_df, percent_cols=profile.percent_cols)
+    df = clean_sentinels(
+        raw_df,
+        percent_cols=profile.percent_cols,
+        extra_sentinel_strings=profile.extra_sentinel_strings,
+        numeric_sentinels=profile.numeric_sentinels,
+    )
     raw_rows, raw_cols = len(df), len(df.columns)
 
     # 1. Exclude records without a verified borrower key.

@@ -101,7 +101,21 @@ def plot_class_conditional_distributions(
     if selected_cols:
         cols = [c for c in selected_cols if c in numeric_cols][:2]
     else:
-        preferred = [c for c in ("int_rate", "annual_inc", "dti", "fico_range_low", "loan_amnt") if c in numeric_cols]
+        preferred = [
+            c
+            for c in (
+                "EXT_SOURCE_2",
+                "EXT_SOURCE_3",
+                "AMT_INCOME_TOTAL",
+                "AMT_CREDIT",
+                "int_rate",
+                "annual_inc",
+                "dti",
+                "fico_range_low",
+                "loan_amnt",
+            )
+            if c in numeric_cols
+        ]
         cols = preferred[:2] if len(preferred) >= 2 else numeric_cols[:2]
 
     if len(cols) < 2:
@@ -133,7 +147,15 @@ def plot_categorical_default_rates(
     """Plot adverse-outcome rate across categories for a key categorical feature."""
     col = selected_col
     if col is None:
-        for candidate in ("grade", "term", "home_ownership", "purpose"):
+        for candidate in (
+            "NAME_EDUCATION_TYPE",
+            "NAME_INCOME_TYPE",
+            "OCCUPATION_TYPE",
+            "grade",
+            "term",
+            "home_ownership",
+            "purpose",
+        ):
             if candidate in categorical_cols:
                 col = candidate
                 break
