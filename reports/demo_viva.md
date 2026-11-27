@@ -7,7 +7,7 @@
 3. **Ansh** presents validation selection, test AUC and AP, the 0.50 confusion counts, and the 10:1 policy trade-off. Show the [benchmark and error analysis](results.md).
 4. **Kabir** starts Streamlit from the [README](../README.md), chooses XGBoost, downloads the example CSV, and scores two rows. Open the downloaded scores, confirm the row count, and show the message for a CSV with a missing or malformed column.
 
-On the machine holding the prepared Home Credit artifacts, point the app at the existing run with `$env:LOAN_ARTIFACTS = "artifacts/home-credit/run"`. On a second machine, follow the README and generate the model artifacts locally.
+On the machine holding the prepared Home Credit artifacts, use the frozen-run launcher command in the [README](../README.md#launch-the-demo-with-a-frozen-run). On a second machine, follow the README setup and point the launcher at a local copy of the same frozen run.
 
 ## Questions every member should be able to answer
 
