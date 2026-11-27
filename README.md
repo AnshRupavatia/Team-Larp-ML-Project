@@ -45,13 +45,13 @@ If doing the optional extension, run the **fit** command in the [risk memo](repo
 
 ### Launch the demo with a frozen run
 
-After setting up the Python environment, get the frozen Home Credit run folder from the team, or use the run produced by the commands above. Keep the folder local and preserve its layout. The launcher expects `input_schema.json`, `run_metadata.json`, all seven fitted pipelines under `models/`, and the held-out benchmark table at `test/metrics.csv`.
+After setting up the Python environment, use the local run produced by the commands above. If reproducing the demo on a second machine, either rebuild the run there or copy only the trusted artifacts needed for the demo. The launcher expects `input_schema.json`, `run_metadata.json`, all seven fitted pipelines under `models/`, and the aggregate benchmark table at `test/metrics.csv`. Keep the raw data, split manifests, and row-level predictions on the machine used for training and evaluation.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\run_demo.ps1 -RunDir "artifacts/home-credit/run"
 ```
 
-Omit `-RunDir` to use `artifacts/run`. The launcher uses the repository's `.venv` by default. If you installed the dependencies in another environment, pass its Python executable with `-Python`. For a synthetic or validation-only run without a held-out benchmark table, launch directly with `& $py -m streamlit run app.py` and set `$env:LOAN_ARTIFACTS` first if your run is outside `artifacts/run`.
+Omit `-RunDir` to use the repository's `artifacts/run`. An explicit relative path resolves from the directory where you run the command. The launcher uses the repository's `.venv` by default. If you installed the dependencies in another environment, pass its Python executable with `-Python`. For a synthetic or validation-only run without a held-out benchmark table, launch directly with `& $py -m streamlit run app.py` and set `$env:LOAN_ARTIFACTS` first if your run is outside `artifacts/run`.
 
 Use `artifacts/run/test_predictions.csv` for the optional policy **compare** command. Keep run files in `artifacts/`. Add approved aggregate tables and figures, PCA retained variance, and interpretations to the [results report](reports/results.md). The app loads locally trained pipelines, offers a generated example and CSV upload, and displays downloadable scores and the benchmark results.
 

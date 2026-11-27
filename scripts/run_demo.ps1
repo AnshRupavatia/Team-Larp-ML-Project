@@ -28,12 +28,13 @@ $requiredFiles = @(
     'models/logistic_reference.joblib'
 )
 $missing = foreach ($file in $requiredFiles) {
-    if (-not (Test-Path -LiteralPath (Join-Path $runPath $file) -PathType Leaf)) {
+    $item = Get-Item -LiteralPath (Join-Path $runPath $file) -ErrorAction SilentlyContinue
+    if (-not $item -or $item.PSIsContainer -or $item.Length -eq 0) {
         "  $file"
     }
 }
 if ($missing) {
-    $message = @("The demo run at '$runPath' is missing these files:") + $missing
+    $message = @("The demo run at '$runPath' is missing these files or they are empty:") + $missing
     $message += 'Get them from the same frozen run and place them at the paths shown.'
     throw ($message -join [Environment]::NewLine)
 }
@@ -41,13 +42,14 @@ if ($missing) {
 if (-not $Python) {
     $Python = Join-Path $projectDir '.venv/Scripts/python.exe'
 }
-$pythonCommand = Get-Command -Name $Python -CommandType Application -ErrorAction SilentlyContinue
+$pythonCommand = Get-Command -Name $Python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $pythonCommand) {
     throw "Python executable '$Python' was not found. Follow the README environment setup or pass a Python executable with -Python."
 }
 
 $previousArtifacts = $env:LOAN_ARTIFACTS
 $appPath = Join-Path $projectDir 'app.py'
+Push-Location -LiteralPath $projectDir
 try {
     $env:LOAN_ARTIFACTS = $runPath
     & $pythonCommand.Source -m streamlit run $appPath
@@ -55,5 +57,6 @@ try {
 }
 finally {
     $env:LOAN_ARTIFACTS = $previousArtifacts
+    Pop-Location
 }
 exit $streamlitExitCode
