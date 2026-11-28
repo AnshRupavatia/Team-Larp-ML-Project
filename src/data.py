@@ -17,6 +17,9 @@ SENTINEL_STRINGS = frozenset({"", "na", "n/a", "nan", "null", "none", "?", "inf"
 INTERNAL_RESERVED_COLS = frozenset({
     "borrower_id", "split", "target", "y_true", "y_pred", "score", "model_id", "threshold",
 })
+HOME_CREDIT_TIMING_UNCERTAIN = frozenset({
+    "AMT_CREDIT", "AMT_ANNUITY", "AMT_GOODS_PRICE", "EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3",
+})
 
 
 @dataclass(frozen=True)
@@ -187,11 +190,12 @@ def prepare_cohort(
     raw_rows, raw_cols = len(df), len(df.columns)
 
     # 1. Exclude records without a verified borrower key.
-    borrower_series = df[profile.borrower_id_col]
-    has_key = borrower_series.notna() & (borrower_series.astype(str).str.strip() != "")
+    borrower_series = raw_df[profile.borrower_id_col].astype("string").str.strip()
+    missing_keys = SENTINEL_STRINGS | profile.extra_sentinel_strings
+    has_key = borrower_series.notna() & ~borrower_series.str.lower().isin(missing_keys)
     excluded_missing_key = int((~has_key).sum())
     df = df.loc[has_key].copy()
-    df["borrower_id"] = df[profile.borrower_id_col].astype(str).str.strip()
+    df["borrower_id"] = borrower_series.loc[has_key]
 
     # 2. Deduplicate repeated borrowers using a label-independent rule (earliest date).
     df["_row_order"] = np.arange(len(df))
@@ -238,6 +242,8 @@ def prepare_cohort(
     # 4. Optional fixed-seed stratified sampling.
     sampled = False
     if max_rows is not None and eligible_count > max_rows:
+        if max_rows < min_borrowers:
+            raise ValueError(f"Sample size ({max_rows}) is below required minimum ({min_borrowers})")
         df, _ = train_test_split(
             df,
             train_size=max_rows,
@@ -326,12 +332,16 @@ def select_model_features(
             })
         else:
             feature_cols.append(col)
+            uncertain = profile.name == "home_credit" and col in HOME_CREDIT_TIMING_UNCERTAIN
             decisions.append({
                 "column_name": col,
                 "role": "predictor",
-                "earliest_availability": "decision-time",
+                "earliest_availability": "snapshot; exact timing unverified" if uncertain else "decision-time",
                 "decision": "keep",
-                "reason": "Available at underwriting decision time; retained as model input.",
+                "reason": (
+                    "Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run."
+                    if uncertain else "Treated as a decision-time input for the selected dataset profile."
+                ),
             })
 
     if not feature_cols:
@@ -393,12 +403,13 @@ def load_and_prepare(
     max_rows: int | None = 120_000,
     seed: int = 42,
     min_borrowers: int = 0,
+    min_features: int = 0,
 ) -> PreparedDataset:
     """End-to-end load, cohort audit, leakage filtering, and stratified 70/15/15 split."""
     if profile_name not in DATASET_PROFILES:
         raise ValueError(f"Unknown dataset profile '{profile_name}'. Choose from {sorted(DATASET_PROFILES)}")
     profile = DATASET_PROFILES[profile_name]
-    raw_df = pd.read_csv(input_path, low_memory=False)
+    raw_df = pd.read_csv(input_path, low_memory=False, dtype={profile.borrower_id_col: "string"})
     cohort_df, audit = prepare_cohort(
         raw_df,
         profile=profile,
@@ -407,6 +418,10 @@ def load_and_prepare(
         min_borrowers=min_borrowers,
     )
     feature_cols, decisions = select_model_features(cohort_df, profile=profile)
+    if len(feature_cols) < min_features:
+        raise ValueError(
+            f"Retained predictor count ({len(feature_cols)}) below required minimum ({min_features})"
+        )
     kept_cols = ["borrower_id", "target", *feature_cols]
     splits = split_cohort(cohort_df[kept_cols], seed=seed)
 
@@ -494,6 +509,7 @@ def main() -> None:
     parser.add_argument("--no-sample", action="store_true", help="Keep all eligible borrowers without sampling")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--min-borrowers", type=int, default=100_000)
+    parser.add_argument("--min-features", type=int, default=50)
     parser.add_argument("--features-out", type=Path, default=None)
     parser.add_argument("--audit-out", type=Path, default=None)
     args = parser.parse_args()
@@ -505,6 +521,7 @@ def main() -> None:
         max_rows=max_rows,
         seed=args.seed,
         min_borrowers=args.min_borrowers,
+        min_features=args.min_features,
     )
     export_prepared_data(
         prepared,

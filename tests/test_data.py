@@ -92,3 +92,7 @@ class DataPipelineTest(unittest.TestCase):
     def test_enforces_minimum_borrower_threshold(self):
         with self.assertRaisesRegex(ValueError, "below required minimum"):
             load_and_prepare(FIXTURE_PATH, profile_name="lendingclub", min_borrowers=100_000)
+        with self.assertRaisesRegex(ValueError, "Sample size"):
+            load_and_prepare(FIXTURE_PATH, profile_name="lendingclub", min_borrowers=50, max_rows=49)
+        with self.assertRaisesRegex(ValueError, "Retained predictor count"):
+            load_and_prepare(FIXTURE_PATH, profile_name="lendingclub", min_features=50)

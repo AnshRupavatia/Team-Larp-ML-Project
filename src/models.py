@@ -133,7 +133,6 @@ def _build_estimator(model_id: str, config: ModelConfig) -> BaseEstimator:
             estimator=base_tree,
             n_estimators=config.ada_estimators,
             learning_rate=config.ada_learning_rate,
-            algorithm="SAMME",
             random_state=config.seed,
         )
     if model_id == "gradient_boosting":
