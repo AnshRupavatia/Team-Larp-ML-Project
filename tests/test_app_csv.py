@@ -10,10 +10,31 @@ import pandas as pd
 from sklearn.tree import DecisionTreeClassifier
 from streamlit.testing.v1 import AppTest
 
-from app import read_uploaded_csv, score_input
+from app import prepare_inputs, read_uploaded_csv, score_input
 
 
 class AppCsvTest(unittest.TestCase):
+    def test_home_credit_upload_matches_training_cleanup_for_legacy_schema(self):
+        from src.data import DATASET_PROFILES, clean_sentinels
+
+        schema = {
+            "feature_names": ["AMT_INCOME_TOTAL", "DAYS_EMPLOYED", "ORGANIZATION_TYPE"],
+            "numeric_features": {"AMT_INCOME_TOTAL": {}, "DAYS_EMPLOYED": {}},
+            "categorical_features": {"ORGANIZATION_TYPE": {}},
+        }
+        raw = read_uploaded_csv(
+            b"AMT_INCOME_TOTAL,DAYS_EMPLOYED,ORGANIZATION_TYPE\n100000,365243,XNA\n200000,-1000,Business\n"
+        )
+        profile = DATASET_PROFILES["home_credit"]
+        cleaned = clean_sentinels(
+            raw, extra_sentinel_strings=profile.extra_sentinel_strings,
+            numeric_sentinels=profile.numeric_sentinels,
+        )
+        pd.testing.assert_frame_equal(prepare_inputs(raw, schema), prepare_inputs(cleaned, schema))
+        raw.loc[0, "DAYS_EMPLOYED"] = "invalid"
+        with self.assertRaisesRegex(ValueError, "DAYS_EMPLOYED must contain numbers"):
+            prepare_inputs(raw, schema)
+
     def test_streamlit_upload_exposes_download_and_recovers_from_bad_csv(self):
         schema = {
             "feature_names": ["amount"],

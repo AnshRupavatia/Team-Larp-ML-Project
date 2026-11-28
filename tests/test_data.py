@@ -5,13 +5,25 @@ import unittest
 
 import pandas as pd
 
-from src.data import export_prepared_data, load_and_prepare
+from src.data import DATASET_PROFILES, HOME_CREDIT_TIMING_UNCERTAIN, export_prepared_data, load_and_prepare, select_model_features
 from src.slices import assign_groups, fit_rules
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "synthetic_loans.csv"
 
 
 class DataPipelineTest(unittest.TestCase):
+    def test_home_credit_excludes_unverified_decision_time_features(self):
+        data = pd.DataFrame({
+            "AMT_INCOME_TOTAL": [100000],
+            **{column: [1] for column in HOME_CREDIT_TIMING_UNCERTAIN},
+        })
+        features, decisions = select_model_features(data, DATASET_PROFILES["home_credit"])
+        self.assertEqual(features, ["AMT_INCOME_TOTAL"])
+        self.assertEqual(
+            {row["column_name"] for row in decisions if row["decision"] == "drop"},
+            HOME_CREDIT_TIMING_UNCERTAIN,
+        )
+
     def test_fixture_cohort_deduplication_leakage_and_split_invariants(self):
         prepared = load_and_prepare(
             FIXTURE_PATH,

@@ -1,6 +1,6 @@
 # Loan default benchmark results
 
-The real run used 120,000 Home Credit loan applications and 120 source predictors. The seed-42 split contained 84,000 training, 18,000 validation and 18,000 test applications. The test split had 1,453 adverse outcomes (8.07%). The [data audit](data_audit.md) records provenance, exclusions and the unresolved approval for the application-level unit.
+The primary run used 120,000 Home Credit loan applications and 114 source predictors. The seed-42 split contained 84,000 training, 18,000 validation and 18,000 test applications. The test split had 1,453 adverse outcomes (8.07%). The [data audit](data_audit.md) records provenance, exclusions and professor approval of the dataset as reported by Kabir on 28 November 2026.
 
 ## Reproduce the evaluation
 
@@ -27,31 +27,31 @@ The rules use the one-third and two-thirds quantiles of observed training income
 
 ## Benchmark results
 
-XGBoost was selected before opening test results. It had the highest validation ROC AUC. The table reports held-out results with the same 0.50 threshold for every model. Confusion counts are true negatives, false positives, false negatives and true positives. The Random Forest precision is undefined because it flagged zero applications.
+Gradient Boosting had the highest validation ROC AUC and was selected before scoring the primary run on test. The table uses the same 0.50 threshold for every model. Confusion counts are true negatives, false positives, false negatives and true positives. A dash indicates undefined precision when a model flagged zero applications.
 
 | Model | Validation ROC AUC | Test ROC AUC | Test AP | Precision | Recall | F1 | TN / FP / FN / TP |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| PCA + Logistic Regression | .7380 | .7461 | .2322 | .6190 | .0089 | .0176 | 16,539 / 8 / 1,440 / 13 |
-| Decision Tree | .7066 | .7002 | .1890 | .6000 | .0083 | .0163 | 16,539 / 8 / 1,441 / 12 |
-| Random Forest | .7259 | .7385 | .2286 | — | .0000 | .0000 | 16,547 / 0 / 1,453 / 0 |
-| AdaBoost | .7405 | .7455 | .2258 | .7059 | .0083 | .0163 | 16,542 / 5 / 1,441 / 12 |
-| Gradient Boosting | .7467 | .7537 | .2405 | .4722 | .0117 | .0228 | 16,528 / 19 / 1,436 / 17 |
-| XGBoost | .7475 | .7576 | .2528 | .7500 | .0124 | .0244 | 16,541 / 6 / 1,435 / 18 |
-| Logistic Regression reference | .7401 | .7503 | .2345 | .5161 | .0110 | .0216 | 16,532 / 15 / 1,437 / 16 |
+| PCA + Logistic Regression | .6620 | .6764 | .1614 | — | .0000 | .0000 | 16,547 / 0 / 1,453 / 0 |
+| Decision Tree | .6298 | .6381 | .1295 | .2667 | .0028 | .0054 | 16,536 / 11 / 1,449 / 4 |
+| Random Forest | .6623 | .6709 | .1611 | — | .0000 | .0000 | 16,547 / 0 / 1,453 / 0 |
+| AdaBoost | .6635 | .6727 | .1566 | — | .0000 | .0000 | 16,547 / 0 / 1,453 / 0 |
+| Gradient Boosting | .6701 | .6803 | .1596 | .0000 | .0000 | .0000 | 16,544 / 3 / 1,453 / 0 |
+| XGBoost | .6691 | .6808 | .1659 | — | .0000 | .0000 | 16,547 / 0 / 1,453 / 0 |
+| Logistic Regression reference | .6685 | .6761 | .1588 | — | .0000 | .0000 | 16,547 / 0 / 1,453 / 0 |
 
-The fitted PCA stage compressed 268 encoded inputs to 74 components and retained 95.04% of training variance. Relative to the paired Logistic Regression reference, PCA reduced dimensions but also reduced test ROC AUC by 0.0042 and AP by 0.0023. The fitted PCA preprocessing and projection increased serialized size for this implementation. The [component variance CSV](figures/evaluation/pca_variance.csv) contains the full curve.
+PCA compressed 260 encoded inputs to 69 components and retained 95.15% of training variance. Relative to the Logistic Regression reference, the PCA pipeline had nearly identical test ROC AUC (0.6764 versus 0.6761) and slightly higher AP (0.1614 versus 0.1588). Its saved projection increased the pipeline size. The [component variance CSV](figures/evaluation/pca_variance.csv) contains the full curve.
 
-The [validation timing sensitivity](figures/evaluation/timing_sensitivity.csv) tested a narrower input set by removing six loan and external-score fields with unverified timing. XGBoost's ROC AUC fell from 0.7475 to 0.6691. The primary benchmark describes the full application snapshot, and the sensitivity run shows why a claim about earlier scoring would need additional evidence.
+The primary run excludes six loan and external-score fields whose availability before the decision could not be established. The original 120-feature retrospective benchmark used the same applications in each split. XGBoost validation ROC AUC moved from 0.7475 in the retrospective run to 0.6691 in the primary run. The [timing comparison](figures/evaluation/timing_sensitivity.csv) preserves both sets of metrics for all seven models.
 
 ## B. Data and prediction visualization
 
 **Question:** How well do models rank adverse outcomes, and which training patterns help explain that separation?
 
-The median observed `EXT_SOURCE_2` score was 0.443 among adverse training cases versus 0.574 among the other cases. For `EXT_SOURCE_3`, the medians were 0.386 and 0.546. The distributions overlap. `COMMONAREA_AVG` was missing more often among adverse cases (73.90% versus 69.43%), so the absence of a value can carry information. These are associations in the training cohort.
+Median income was 135,000 among adverse training cases and 148,500 among the other cases. Median age was 39.1 and 43.4 years respectively. The distributions overlap. `COMMONAREA_AVG` was missing more often among adverse cases (73.90% versus 69.43%), so the absence of a value can carry information. These are associations in the training cohort.
 
 [Training class balance](figures/eda/class_balance.png) · [Feature distributions](figures/eda/feature_distributions.png) · [Missingness by class](figures/eda/missingness_by_class.png) · [Categorical outcome rates](figures/eda/categorical_default_rates.png)
 
-All models exceeded the prevalence reference of 0.0807 in average precision. XGBoost and Gradient Boosting led the held-out ranking metrics. The score band chart compares mean score with the observed outcome rate. At extreme scores there are fewer observations, and the model scores should not be treated as calibrated lending probabilities.
+All models exceeded the prevalence reference of 0.0807 in average precision. XGBoost had the highest test ROC AUC and average precision, and Gradient Boosting was close on ROC AUC. The score band chart compares mean score with observed outcome rates. Few observations fall in the extreme bands, and the scores are uncalibrated.
 
 [Held-out ROC curves](figures/evaluation/roc.png) · [Precision–recall curves](figures/evaluation/precision_recall.png) · [Score bands](figures/evaluation/score_bands.png)
 
@@ -59,17 +59,17 @@ All models exceeded the prevalence reference of 0.0807 in average precision. XGB
 
 **Question:** Which model offers the best trade-off between ranking and computing cost?
 
-Each pipeline fit once on the same 84,000 rows, using a two-thread budget on the same Windows machine. Inference is the median of five warmed predictions on the same 18,000 validation rows, normalized to 1,000 rows. File size is the full saved pipeline. Timing varies by hardware.
+Each pipeline fit once on the same 84,000 rows with a two-thread budget on one Windows machine. Inference is the median of five warmed predictions on the same 18,000 validation rows, normalized to 1,000 rows. File size is the full saved pipeline. Automated tests ran alongside part of the benchmark, so treat these times as approximate measurements under local load.
 
 | Model | Fit seconds | Inference ms / 1,000 | Size MiB |
 | --- | ---: | ---: | ---: |
-| PCA + Logistic Regression | 4.04 | 7.70 | 0.180 |
-| Decision Tree | 3.77 | 6.53 | 0.028 |
-| Random Forest | 7.17 | 11.88 | 2.509 |
-| AdaBoost | 78.30 | 53.81 | 0.121 |
-| Gradient Boosting | 83.05 | 8.12 | 0.154 |
-| XGBoost | 3.79 | 7.45 | 0.187 |
-| Logistic Regression reference | 3.88 | 7.45 | 0.024 |
+| PCA + Logistic Regression | 10.48 | 21.99 | 0.164 |
+| Decision Tree | 10.10 | 19.46 | 0.027 |
+| Random Forest | 21.68 | 35.84 | 2.453 |
+| AdaBoost | 211.00 | 128.59 | 0.121 |
+| Gradient Boosting | 259.95 | 33.15 | 0.154 |
+| XGBoost | 14.19 | 24.76 | 0.184 |
+| Logistic Regression reference | 9.88 | 20.31 | 0.024 |
 
 The depth-six Decision Tree was the quickest at inference and had the lowest ROC AUC. The 100-tree Random Forest was the largest. Of the three boosting methods, the 100-estimator XGBoost configuration had the shortest fit and the best test ROC AUC on this run. [Fit time versus ROC AUC](figures/evaluation/efficiency.png)
 
@@ -77,12 +77,12 @@ The depth-six Decision Tree was the quickest at inference and had the lowest ROC
 
 **Question:** Which errors dominate at 0.50, and do they cluster in particular groups?
 
-At the shared cutoff, XGBoost caught 18 of 1,453 adverse cases and falsely flagged 6 of 16,547 other cases. Every model missed at least 98.7% of adverse cases. Class imbalance and the score distributions help explain why a ranking advantage does not translate into high recall at this cutoff. The [cost memo](risk_memo.md) tests lower thresholds chosen on validation.
+At 0.50, Gradient Boosting missed all 1,453 adverse cases and falsely flagged 3 of 16,547 other cases. Decision Tree was the only model that caught any adverse cases (4 of 1,453), with 11 false flags. Most scores were below 0.50. The [cost memo](risk_memo.md) tests lower thresholds chosen on validation.
 
-Training income cutoffs were 117,000 and 180,000. For XGBoost, misses were 509/519 in the low group, 552/559 in the middle group and 374/375 in the high group. Gradient Boosting missed 509/519, 553/559 and 374/375 respectively. These counts indicate that the cutoff is severe across all income groups. The high-income group had only one true positive for each of these two models, so small differences should be interpreted cautiously.
+Training income cutoffs were 117,000 and 180,000. Gradient Boosting and XGBoost missed all observed adverse cases in the low (519), middle (559), and high (375) income groups. Gradient Boosting's three false flags fell in the middle and high income groups, one among 6,017 non-adverse cases and two among 5,012, respectively.
 
-In the group with more than 10% missing inputs, XGBoost missed 1,069/1,083 adverse cases and falsely flagged 5/11,253 non-adverse cases. In the group with no missing inputs, it missed all 35 adverse cases out of 522 applications. Missingness groups differ in size and prevalence, so counts alone cannot establish why models make mistakes or demonstrate fairness. The [all-model slice table](figures/evaluation/slice_errors.csv) gives both denominators for every group. Small outcome groups are flagged in the export.
+Gradient Boosting missed all 1,082 adverse cases in the group with more than 10% missing inputs, with 2 false flags among 11,256 non-adverse cases. It missed all 74 adverse cases in the no-missing-input group, with no false flags among 998 non-adverse cases. At this cutoff, the selected model's zero recall across groups limits what these differences tell us. The [all-model slice table](figures/evaluation/slice_errors.csv) gives both denominators for every group.
 
-At the **0.1105 cutoff chosen on validation for the illustrative 10:1 cost ratio**, XGBoost caught 809 of 1,453 adverse cases (55.7% recall), and 809 of 4,015 flagged cases were adverse (20.1% precision). The median observed `EXT_SOURCE_2` was **0.314 in caught cases** and **0.576 in missed cases**. For `EXT_SOURCE_3`, the corresponding medians were **0.252** and **0.528**. Missed adverse cases looked less risky on these inputs, which is one plausible explanation for their lower scores. These are descriptive comparisons and cannot assign causes. At 0.50 only 18 adverse cases were caught, so that cutoff's feature summaries are much less stable. [Missed versus caught comparison with nonmissing denominators](figures/evaluation/adverse_case_comparison.csv)
+At the **0.0777 validation cutoff for the illustrative 10:1 cost ratio**, Gradient Boosting caught 934 of 1,453 adverse cases (64.3% recall), and 934 of 7,265 flagged cases were adverse (12.9% precision). Caught cases had a median age of about 35.7 years and median income of 135,000. Missed cases had a median age of about 48.5 years and median income of 157,500. These descriptive differences suggest why some adverse cases may score lower, but cannot establish causes. [Missed versus caught comparison with nonmissing denominators](figures/evaluation/adverse_case_comparison.csv)
 
 The [validation metrics](figures/evaluation/validation_metrics.csv) and [held-out metrics](figures/evaluation/test_metrics.csv) are aggregate exports from this run. The split tests this sample only. Generalization to a later period, other lenders, or repeat borrowers remains unverified.

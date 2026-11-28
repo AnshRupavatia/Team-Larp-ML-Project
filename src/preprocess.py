@@ -14,7 +14,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from src.data import INTERNAL_RESERVED_COLS
+from src.data import DATASET_PROFILES, INTERNAL_RESERVED_COLS
 
 
 def infer_feature_types(
@@ -149,6 +149,11 @@ def build_input_schema(
 
     return {
         "schema_version": "1.0",
+        "dataset_profile": next(
+            (name for name, profile in DATASET_PROFILES.items()
+             if profile.income_col in num_list + cat_list),
+            None,
+        ),
         "borrower_id_column": borrower_id_col,
         "target_column": target_col,
         "positive_label": positive_label,

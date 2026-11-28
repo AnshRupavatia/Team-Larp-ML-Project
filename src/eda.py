@@ -108,6 +108,7 @@ def plot_class_conditional_distributions(
                 "EXT_SOURCE_3",
                 "AMT_INCOME_TOTAL",
                 "AMT_CREDIT",
+                "DAYS_BIRTH",
                 "int_rate",
                 "annual_inc",
                 "dti",

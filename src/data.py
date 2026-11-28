@@ -314,6 +314,14 @@ def select_model_features(
                 "decision": "drop",
                 "reason": "Origination date used only for index-loan deduplication.",
             })
+        elif profile.name == "home_credit" and col in HOME_CREDIT_TIMING_UNCERTAIN:
+            decisions.append({
+                "column_name": col,
+                "role": "predictor",
+                "earliest_availability": "snapshot; exact timing unverified",
+                "decision": "drop",
+                "reason": "Availability before the lending decision is not established.",
+            })
         elif col in excluded:
             decisions.append({
                 "column_name": col,
@@ -332,16 +340,12 @@ def select_model_features(
             })
         else:
             feature_cols.append(col)
-            uncertain = profile.name == "home_credit" and col in HOME_CREDIT_TIMING_UNCERTAIN
             decisions.append({
                 "column_name": col,
                 "role": "predictor",
-                "earliest_availability": "snapshot; exact timing unverified" if uncertain else "decision-time",
+                "earliest_availability": "decision-time",
                 "decision": "keep",
-                "reason": (
-                    "Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run."
-                    if uncertain else "Treated as a decision-time input for the selected dataset profile."
-                ),
+                "reason": "Treated as a decision-time input for the selected dataset profile.",
             })
 
     if not feature_cols:

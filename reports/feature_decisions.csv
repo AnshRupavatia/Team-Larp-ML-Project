@@ -1,123 +1,123 @@
 column_name,role,earliest_availability,decision,reason
 SK_ID_CURR,identifier,application,drop,Borrower identifier mapped to internal borrower_id; never a model feature.
 TARGET,outcome,post-origination,drop,Outcome label source mapped to internal binary target.
-NAME_CONTRACT_TYPE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-CODE_GENDER,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_OWN_CAR,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_OWN_REALTY,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-CNT_CHILDREN,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-AMT_INCOME_TOTAL,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-AMT_CREDIT,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
-AMT_ANNUITY,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
-AMT_GOODS_PRICE,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
-NAME_TYPE_SUITE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-NAME_INCOME_TYPE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-NAME_EDUCATION_TYPE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-NAME_FAMILY_STATUS,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-NAME_HOUSING_TYPE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-REGION_POPULATION_RELATIVE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-DAYS_BIRTH,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-DAYS_EMPLOYED,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-DAYS_REGISTRATION,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-DAYS_ID_PUBLISH,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-OWN_CAR_AGE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_MOBIL,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_EMP_PHONE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_WORK_PHONE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_CONT_MOBILE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_PHONE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_EMAIL,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-OCCUPATION_TYPE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-CNT_FAM_MEMBERS,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-REGION_RATING_CLIENT,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-REGION_RATING_CLIENT_W_CITY,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-WEEKDAY_APPR_PROCESS_START,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-HOUR_APPR_PROCESS_START,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-REG_REGION_NOT_LIVE_REGION,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-REG_REGION_NOT_WORK_REGION,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-LIVE_REGION_NOT_WORK_REGION,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-REG_CITY_NOT_LIVE_CITY,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-REG_CITY_NOT_WORK_CITY,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-LIVE_CITY_NOT_WORK_CITY,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-ORGANIZATION_TYPE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-EXT_SOURCE_1,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
-EXT_SOURCE_2,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
-EXT_SOURCE_3,predictor,snapshot; exact timing unverified,keep,Retained for the retrospective snapshot benchmark; excluded from the timing sensitivity run.
-APARTMENTS_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-BASEMENTAREA_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-YEARS_BEGINEXPLUATATION_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-YEARS_BUILD_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-COMMONAREA_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-ELEVATORS_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-ENTRANCES_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLOORSMAX_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLOORSMIN_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-LANDAREA_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-LIVINGAPARTMENTS_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-LIVINGAREA_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-NONLIVINGAPARTMENTS_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-NONLIVINGAREA_AVG,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-APARTMENTS_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-BASEMENTAREA_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-YEARS_BEGINEXPLUATATION_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-YEARS_BUILD_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-COMMONAREA_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-ELEVATORS_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-ENTRANCES_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLOORSMAX_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLOORSMIN_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-LANDAREA_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-LIVINGAPARTMENTS_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-LIVINGAREA_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-NONLIVINGAPARTMENTS_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-NONLIVINGAREA_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-APARTMENTS_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-BASEMENTAREA_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-YEARS_BEGINEXPLUATATION_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-YEARS_BUILD_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-COMMONAREA_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-ELEVATORS_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-ENTRANCES_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLOORSMAX_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLOORSMIN_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-LANDAREA_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-LIVINGAPARTMENTS_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-LIVINGAREA_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-NONLIVINGAPARTMENTS_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-NONLIVINGAREA_MEDI,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FONDKAPREMONT_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-HOUSETYPE_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-TOTALAREA_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-WALLSMATERIAL_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-EMERGENCYSTATE_MODE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-OBS_30_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-DEF_30_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-OBS_60_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-DEF_60_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-DAYS_LAST_PHONE_CHANGE,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_2,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_3,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_4,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_5,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_6,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_7,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_8,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_9,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_10,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_11,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_12,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_13,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_14,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_15,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_16,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_17,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_18,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_19,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_20,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-FLAG_DOCUMENT_21,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-AMT_REQ_CREDIT_BUREAU_HOUR,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-AMT_REQ_CREDIT_BUREAU_DAY,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-AMT_REQ_CREDIT_BUREAU_WEEK,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-AMT_REQ_CREDIT_BUREAU_MON,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-AMT_REQ_CREDIT_BUREAU_QRT,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
-AMT_REQ_CREDIT_BUREAU_YEAR,predictor,decision-time,keep,Available at underwriting decision time; retained as model input.
+NAME_CONTRACT_TYPE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+CODE_GENDER,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_OWN_CAR,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_OWN_REALTY,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+CNT_CHILDREN,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+AMT_INCOME_TOTAL,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+AMT_CREDIT,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+AMT_ANNUITY,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+AMT_GOODS_PRICE,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+NAME_TYPE_SUITE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+NAME_INCOME_TYPE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+NAME_EDUCATION_TYPE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+NAME_FAMILY_STATUS,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+NAME_HOUSING_TYPE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+REGION_POPULATION_RELATIVE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+DAYS_BIRTH,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+DAYS_EMPLOYED,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+DAYS_REGISTRATION,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+DAYS_ID_PUBLISH,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+OWN_CAR_AGE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_MOBIL,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_EMP_PHONE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_WORK_PHONE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_CONT_MOBILE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_PHONE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_EMAIL,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+OCCUPATION_TYPE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+CNT_FAM_MEMBERS,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+REGION_RATING_CLIENT,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+REGION_RATING_CLIENT_W_CITY,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+WEEKDAY_APPR_PROCESS_START,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+HOUR_APPR_PROCESS_START,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+REG_REGION_NOT_LIVE_REGION,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+REG_REGION_NOT_WORK_REGION,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+LIVE_REGION_NOT_WORK_REGION,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+REG_CITY_NOT_LIVE_CITY,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+REG_CITY_NOT_WORK_CITY,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+LIVE_CITY_NOT_WORK_CITY,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+ORGANIZATION_TYPE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+EXT_SOURCE_1,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+EXT_SOURCE_2,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+EXT_SOURCE_3,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+APARTMENTS_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+BASEMENTAREA_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+YEARS_BEGINEXPLUATATION_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+YEARS_BUILD_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+COMMONAREA_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+ELEVATORS_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+ENTRANCES_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLOORSMAX_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLOORSMIN_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+LANDAREA_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+LIVINGAPARTMENTS_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+LIVINGAREA_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+NONLIVINGAPARTMENTS_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+NONLIVINGAREA_AVG,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+APARTMENTS_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+BASEMENTAREA_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+YEARS_BEGINEXPLUATATION_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+YEARS_BUILD_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+COMMONAREA_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+ELEVATORS_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+ENTRANCES_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLOORSMAX_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLOORSMIN_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+LANDAREA_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+LIVINGAPARTMENTS_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+LIVINGAREA_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+NONLIVINGAPARTMENTS_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+NONLIVINGAREA_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+APARTMENTS_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+BASEMENTAREA_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+YEARS_BEGINEXPLUATATION_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+YEARS_BUILD_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+COMMONAREA_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+ELEVATORS_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+ENTRANCES_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLOORSMAX_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLOORSMIN_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+LANDAREA_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+LIVINGAPARTMENTS_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+LIVINGAREA_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+NONLIVINGAPARTMENTS_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+NONLIVINGAREA_MEDI,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FONDKAPREMONT_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+HOUSETYPE_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+TOTALAREA_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+WALLSMATERIAL_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+EMERGENCYSTATE_MODE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+OBS_30_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+DEF_30_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+OBS_60_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+DEF_60_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+DAYS_LAST_PHONE_CHANGE,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_2,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_3,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_4,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_5,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_6,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_7,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_8,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_9,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_10,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_11,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_12,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_13,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_14,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_15,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_16,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_17,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_18,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_19,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_20,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+FLAG_DOCUMENT_21,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+AMT_REQ_CREDIT_BUREAU_HOUR,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+AMT_REQ_CREDIT_BUREAU_DAY,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+AMT_REQ_CREDIT_BUREAU_WEEK,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+AMT_REQ_CREDIT_BUREAU_MON,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+AMT_REQ_CREDIT_BUREAU_QRT,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.
+AMT_REQ_CREDIT_BUREAU_YEAR,predictor,decision-time,keep,Treated as a decision-time input for the selected dataset profile.

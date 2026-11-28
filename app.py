@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from src.evaluate import MODELS
+from src.data import DATASET_PROFILES, clean_sentinels
 from src.models import positive_scores
 
 ARTIFACTS = Path(os.environ.get("LOAN_ARTIFACTS", "artifacts/run"))
@@ -25,15 +26,30 @@ def prepare_inputs(raw, schema):
     missing = [name for name in features if name not in raw]
     if missing:
         raise ValueError("Missing required columns: " + ", ".join(missing))
-    inputs = raw[features].copy()
+    profile_name = schema.get("dataset_profile")
+    if profile_name is None:
+        # Older saved schemas identify the dataset through its required income field.
+        profile_name = next(
+            (name for name, profile in DATASET_PROFILES.items() if profile.income_col in features),
+            None,
+        )
+    profile = DATASET_PROFILES.get(profile_name)
+    inputs = clean_sentinels(
+        raw[features],
+        extra_sentinel_strings=profile.extra_sentinel_strings if profile else (),
+    )
     for name in schema["numeric_features"]:
         values = inputs[name].astype("string").str.strip()
         values = values.mask(values.fillna("").eq(""))
+        if profile and name in profile.percent_cols:
+            values = values.str.rstrip("%").str.strip()
         numeric = pd.to_numeric(values, errors="coerce")
         bad = values.notna() & (numeric.isna() | ~np.isfinite(numeric))
         if bad.any():
             raise ValueError(f"{name} must contain numbers or empty values.")
         inputs[name] = numeric.astype(float)
+        if profile and name in profile.numeric_sentinels:
+            inputs[name] = inputs[name].replace(list(profile.numeric_sentinels[name]), np.nan)
     for name in schema["categorical_features"]:
         values = inputs[name].astype("string").str.strip()
         inputs[name] = values.mask(values.fillna("").eq("")).to_numpy(dtype=object, na_value=np.nan)

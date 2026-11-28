@@ -3,11 +3,11 @@
   "n_non_adverse": 77219,
   "n_adverse": 6781,
   "adverse_rate": 0.08072619047619048,
-  "numeric_feature_count": 104,
+  "numeric_feature_count": 98,
   "categorical_feature_count": 16,
   "plotted_numeric_features": [
-    "EXT_SOURCE_2",
-    "EXT_SOURCE_3"
+    "AMT_INCOME_TOTAL",
+    "DAYS_BIRTH"
   ],
   "plotted_categorical_feature": "NAME_EDUCATION_TYPE"
 }
