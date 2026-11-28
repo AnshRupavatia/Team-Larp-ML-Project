@@ -22,6 +22,7 @@ from src.models import (
     build_all_pipelines,
     describe_model_settings,
     extract_pca_report,
+    positive_scores,
 )
 from src.preprocess import (
     build_input_schema,
@@ -37,13 +38,6 @@ def _configure_thread_env(threads: int) -> None:
     value = str(threads)
     for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
         os.environ[var] = value
-
-
-def _positive_scores(pipeline, X: pd.DataFrame) -> np.ndarray:
-    scores = np.asarray(pipeline.predict_proba(X)[:, 1], dtype=np.float64)
-    if not np.all(np.isfinite(scores)) or np.any(scores < 0.0) or np.any(scores > 1.0):
-        raise ValueError("Predicted scores must be finite and within [0, 1]")
-    return scores
 
 
 def _measure_warm_inference_ms(pipeline, X: pd.DataFrame, repeats: int) -> float:
@@ -67,7 +61,7 @@ def train_and_export(
     output_dir: Path,
     config: ModelConfig | None = None,
     threshold: float = DEFAULT_THRESHOLD,
-    min_indicator_rate: float = 0.0,
+    min_indicator_rate: float = 0.01,
     inference_repeats: int = 5,
     demo_model_id: str = "random_forest",
     split_metadata: dict | None = None,
@@ -141,7 +135,7 @@ def train_and_export(
         joblib.dump(pipeline, model_path)
         model_size_mib = float(model_path.stat().st_size) / (1024.0 * 1024.0)
 
-        scores = _positive_scores(pipeline, X_val)
+        scores = positive_scores(pipeline, X_val)
         inference_ms = _measure_warm_inference_ms(pipeline, X_val, repeats=inference_repeats)
 
         if model_id == "pca_logistic":
@@ -149,7 +143,7 @@ def train_and_export(
 
         if model_id == demo_model_id:
             reloaded = joblib.load(model_path)
-            reloaded_scores = _positive_scores(reloaded, X_val)
+            reloaded_scores = positive_scores(reloaded, X_val)
             demo_reload_diff = float(np.max(np.abs(scores - reloaded_scores)))
             if not np.allclose(scores, reloaded_scores, atol=1e-12):
                 raise AssertionError(
@@ -180,6 +174,18 @@ def train_and_export(
     write_csv(output_dir / "predictions.csv", prediction_rows)
     write_csv(output_dir / "efficiency.csv", efficiency_rows)
 
+    if pca_report is not None:
+        cumulative = 0.0
+        pca_rows = []
+        for idx, ratio in enumerate(pca_report["explained_variance_ratio"], start=1):
+            cumulative += float(ratio)
+            pca_rows.append({
+                "component": idx,
+                "explained_variance_ratio": float(ratio),
+                "cumulative_explained_variance": cumulative,
+            })
+        write_csv(output_dir / "pca_variance.csv", pca_rows)
+
     metadata = {
         "seed": cfg.seed,
         "threads": cfg.threads,
@@ -189,6 +195,7 @@ def train_and_export(
         "demo_model_id": demo_model_id,
         "demo_reload_max_abs_diff": demo_reload_diff,
         "feature_count": len(feature_cols),
+        "min_indicator_rate": float(min_indicator_rate),
         "feature_cols": feature_cols,
         "numeric_cols": num_cols,
         "categorical_cols": cat_cols,
@@ -239,6 +246,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--max-categories", type=int, default=25)
+    parser.add_argument("--min-indicator-rate", type=float, default=0.01)
     parser.add_argument("--pca-variance", type=float, default=0.95)
     parser.add_argument("--incremental-pca", action="store_true")
     parser.add_argument("--inference-repeats", type=int, default=5)
@@ -281,6 +289,7 @@ def main() -> None:
         feature_cols=feature_cols,
         output_dir=args.output_dir,
         config=config,
+        min_indicator_rate=args.min_indicator_rate,
         inference_repeats=args.inference_repeats,
         demo_model_id=args.demo_model,
         split_metadata=split_meta,
