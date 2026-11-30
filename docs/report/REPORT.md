@@ -18,6 +18,8 @@ Kabir Ahuja · Roll number - BT2024004
 
 **Declared analyses** B · Data and Prediction Visualization, C · Model Efficiency, E · Error Analysis
 
+**GitHub repository** [github.com/AnshRupavatia/Team-Larp-ML-Project](https://github.com/AnshRupavatia/Team-Larp-ML-Project)
+
 ## 1. Abstract
 
 Credit screening requires ranking rare adverse outcomes and making explicit trade-offs between missed risk and unnecessary flags. We benchmarked nine pipelines on a stratified cohort of 120,000 applications from Home Credit’s public competition data. Six inputs with uncertain availability at decision time were excluded, leaving 114 source predictors. Imputation, categorical encoding and principal component analysis were fitted within the training partitions. A bounded stratified cross-validation search tuned the decision tree, random forest and five boosting methods. Plain logistic regression led on validation ROC AUC at 0.6683. LightGBM led the held-out ranking at 0.6807 ROC AUC and 0.1642 average precision, against an adverse prevalence of 0.0807. All models missed every observed adverse case at a 0.50 cutoff. In a 10:1 illustrative cost scenario, the validation-selected logistic model’s frozen threshold of 0.0961 reduced simulated test cost from 807.2 to 627.7 units per 1,000 applications. Visual, efficiency and error analyses cover all models. We also evaluated calibration, screened for error differences across income bands, and integrated the saved pipelines in a Streamlit application. The anonymized timing and application identifiers limit conclusions about future cohorts and repeated applicants.
