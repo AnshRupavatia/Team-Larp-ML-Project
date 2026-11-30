@@ -7,7 +7,8 @@ from pathlib import Path
 
 from sklearn.metrics import roc_auc_score
 
-from src.evaluate import MODELS, load_predictions, write_csv
+from loan_default.config import DEFAULT_THRESHOLD, MODELS
+from loan_default.evaluate import load_predictions, write_csv
 
 RATIOS = (5, 10, 20)
 
@@ -46,7 +47,7 @@ def compare_policies(records, thresholds):
     for ratio in RATIOS:
         for name, threshold in (
             ("validation minimum cost", thresholds[str(ratio)]),
-            ("fixed 0.50", 0.5),
+            ("fixed 0.50", DEFAULT_THRESHOLD),
             ("approve all", None),
         ):
             declined = missed = false_declines = 0

@@ -1,6 +1,6 @@
 import unittest
 
-from src.cost_policy import best_threshold, compare_policies
+from loan_default.cost_sensitive import best_threshold, compare_policies
 
 
 class CostPolicyTest(unittest.TestCase):

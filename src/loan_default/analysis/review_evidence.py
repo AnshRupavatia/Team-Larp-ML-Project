@@ -6,13 +6,14 @@ import json
 from pathlib import Path
 
 import pandas as pd
-from src.evaluate import load_predictions, write_csv
+from loan_default.config import DEFAULT_THRESHOLD, RUN_METADATA_FILE
+from loan_default.evaluate import load_predictions, write_csv
 
 
 def timing_comparison(primary_run, retrospective_run):
     rows = []
     for name, run in (("pre-decision", primary_run), ("retrospective snapshot", retrospective_run)):
-        metadata = json.loads((run / "run_metadata.json").read_text(encoding="utf-8"))
+        metadata = json.loads((run / RUN_METADATA_FILE).read_text(encoding="utf-8"))
         for split in ("validation", "test"):
             with (run / split / "metrics.csv").open(encoding="utf-8", newline="") as handle:
                 rows.extend(
@@ -22,19 +23,19 @@ def timing_comparison(primary_run, retrospective_run):
     return rows
 
 
-def error_review(root, run):
+def error_review(splits, run):
     cutoff = json.loads((run / "cost_rules.json").read_text(encoding="utf-8"))
     model = cutoff["model_id"]
     scores = load_predictions(run / "test_predictions.csv", "test")[model]
     columns = ["borrower_id", "target", "DAYS_BIRTH", "DAYS_EMPLOYED", "AMT_INCOME_TOTAL"]
-    cases = pd.read_csv(root / "splits/test_borrowers.csv", usecols=columns, dtype={"borrower_id": str})
+    cases = pd.read_csv(splits / "test_borrowers.csv", usecols=columns, dtype={"borrower_id": str})
     aligned = [scores[key] for key in cases["borrower_id"]]
     if len(cases) != len(scores) or any(row[0] != label for row, label in zip(aligned, cases["target"])):
         raise ValueError("Test predictions do not match exported rows or labels")
     cases = cases.assign(score=[row[1] for row in aligned])
     rows = []
     adverse = cases[cases["target"] == 1]
-    for policy, threshold in (("fixed 0.50", 0.50), ("validation 10:1", cutoff["thresholds"]["10"])):
+    for policy, threshold in (("fixed 0.50", DEFAULT_THRESHOLD), ("validation 10:1", cutoff["thresholds"]["10"])):
         caught = adverse["score"] >= threshold if threshold is not None else pd.Series(False, index=adverse.index)
         for name, group in (("caught", adverse[caught]), ("missed", adverse[~caught])):
             row = {"model_id": model, "policy": policy, "threshold": threshold,
@@ -49,12 +50,15 @@ def error_review(root, run):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path, help="Run root containing splits/ and run/")
+    parser.add_argument("root", type=Path, help="Default parent of splits/ and run/")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--splits-dir", type=Path, help="Override the split directory")
+    parser.add_argument("--run-dir", type=Path, help="Override the scored run directory")
     parser.add_argument("--retrospective-run", type=Path, help="Optional original 120-feature run for comparison")
     args = parser.parse_args()
-    run = args.root / "run"
-    errors = error_review(args.root, run)
+    run = args.run_dir or args.root / "run"
+    splits = args.splits_dir or args.root / "splits"
+    errors = error_review(splits, run)
     args.output.mkdir(parents=True, exist_ok=True)
     if args.retrospective_run:
         write_csv(args.output / "timing_sensitivity.csv", timing_comparison(run, args.retrospective_run))

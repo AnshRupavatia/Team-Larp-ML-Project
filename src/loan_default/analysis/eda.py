@@ -13,14 +13,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.data import INTERNAL_RESERVED_COLS
-from src.preprocess import infer_feature_types
+from loan_default.config import INTERNAL_RESERVED_COLS, LOCAL_EDA_DIR, TARGET_COLUMN
+from loan_default.preprocessing import infer_feature_types
 
 
 def compute_missingness_table(
     train_df: pd.DataFrame,
     feature_cols: list[str],
-    target_col: str = "target",
+    target_col: str = TARGET_COLUMN,
 ) -> pd.DataFrame:
     """Compute overall and class-conditional missingness rates on training rows."""
     neg = train_df[train_df[target_col] == 0]
@@ -94,7 +94,7 @@ def plot_class_conditional_distributions(
     train_df: pd.DataFrame,
     numeric_cols: list[str],
     output_path: Path,
-    target_col: str = "target",
+    target_col: str = TARGET_COLUMN,
     selected_cols: list[str] | None = None,
 ) -> list[str]:
     """Plot class-conditional distributions for two key numeric features."""
@@ -142,7 +142,7 @@ def plot_categorical_default_rates(
     train_df: pd.DataFrame,
     categorical_cols: list[str],
     output_path: Path,
-    target_col: str = "target",
+    target_col: str = TARGET_COLUMN,
     selected_col: str | None = None,
 ) -> str | None:
     """Plot adverse-outcome rate across categories for a key categorical feature."""
@@ -195,7 +195,7 @@ def plot_categorical_default_rates(
 def run_eda(
     train_df: pd.DataFrame,
     output_dir: Path,
-    target_col: str = "target",
+    target_col: str = TARGET_COLUMN,
     feature_cols: list[str] | None = None,
 ) -> dict:
     """Run training-only EDA and write figures + summary JSON."""
@@ -246,7 +246,7 @@ def run_eda(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("train_csv", type=Path, help="Path to training-only borrower CSV")
-    parser.add_argument("--output", type=Path, default=Path("reports/figures/eda"))
+    parser.add_argument("--output", type=Path, default=LOCAL_EDA_DIR)
     args = parser.parse_args()
 
     train_df = pd.read_csv(args.train_csv, low_memory=False)

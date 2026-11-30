@@ -14,9 +14,13 @@ import numpy as np
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
-from src.data import DATASET_PROFILES, INTERNAL_RESERVED_COLS, load_and_prepare
-from src.evaluate import write_csv
-from src.models import (
+from loan_default.config import (
+    DATASET_PROFILES, DEFAULT_SAMPLE_SIZE, DEFAULT_THRESHOLD, DEFAULT_TRAIN_RUN, INPUT_SCHEMA_FILE,
+    INTERNAL_RESERVED_COLS, MIN_BORROWERS, MIN_FEATURES, MODELS_SUBDIR, RANDOM_SEED, RUN_METADATA_FILE,
+)
+from loan_default.data import load_and_prepare
+from loan_default.evaluate import write_csv
+from loan_default.models import (
     MODEL_IDS,
     ModelConfig,
     build_all_pipelines,
@@ -24,14 +28,12 @@ from src.models import (
     extract_pca_report,
     positive_scores,
 )
-from src.preprocess import (
+from loan_default.preprocessing import (
     build_input_schema,
     infer_feature_types,
     save_input_schema,
     select_missing_indicator_cols,
 )
-
-DEFAULT_THRESHOLD = 0.5
 
 
 def _measure_warm_inference_ms(pipeline, X: pd.DataFrame, repeats: int) -> float:
@@ -100,7 +102,7 @@ def train_and_export(
     )
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    models_dir = output_dir / "models"
+    models_dir = output_dir / MODELS_SUBDIR
     models_dir.mkdir(parents=True, exist_ok=True)
 
     schema = build_input_schema(
@@ -110,7 +112,7 @@ def train_and_export(
         indicator_cols=ind_cols,
         max_categories=cfg.max_categories,
     )
-    save_input_schema(schema, output_dir / "input_schema.json")
+    save_input_schema(schema, output_dir / INPUT_SCHEMA_FILE)
 
     pipelines = build_all_pipelines(
         numeric_cols=num_cols,
@@ -213,7 +215,7 @@ def train_and_export(
         "model_settings": describe_model_settings(cfg),
         "pca_report": pca_report,
     }
-    (output_dir / "run_metadata.json").write_text(
+    (output_dir / RUN_METADATA_FILE).write_text(
         json.dumps(metadata, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
     )
@@ -236,18 +238,18 @@ def _load_split_frames(splits_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, li
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--raw-csv", type=Path, help="Raw lender CSV path (uses src.data.load_and_prepare)")
+    source.add_argument("--raw-csv", type=Path, help="Raw lender CSV path (uses loan_default.data.load_and_prepare)")
     source.add_argument(
         "--splits-dir",
         type=Path,
         help="Directory with train_borrowers.csv and validation_borrowers.csv (test remains unread)",
     )
     parser.add_argument("--profile", default="lendingclub", choices=sorted(DATASET_PROFILES))
-    parser.add_argument("--min-borrowers", type=int, default=100_000)
-    parser.add_argument("--min-features", type=int, default=50, help="Minimum approved predictors for --raw-csv")
-    parser.add_argument("--max-rows", type=int, default=120_000)
-    parser.add_argument("--output-dir", type=Path, default=Path("artifacts"))
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--min-borrowers", type=int, default=MIN_BORROWERS)
+    parser.add_argument("--min-features", type=int, default=MIN_FEATURES, help="Minimum approved predictors for --raw-csv")
+    parser.add_argument("--max-rows", type=int, default=DEFAULT_SAMPLE_SIZE)
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_TRAIN_RUN)
+    parser.add_argument("--seed", type=int, default=RANDOM_SEED)
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--max-categories", type=int, default=25)
     parser.add_argument("--min-indicator-rate", type=float, default=0.01)

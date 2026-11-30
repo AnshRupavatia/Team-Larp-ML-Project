@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loan-default"
+version = "0.1.0"
+description = "Team Larp's course benchmark for predicting loan defaults"
+requires-python = ">=3.12"
+license = "MIT"
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["loan_default", "loan_default.analysis", "src"]
+
+[tool.setuptools.package-dir]
+loan_default = "src/loan_default"
+src = "src"
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

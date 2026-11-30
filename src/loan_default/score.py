@@ -9,9 +9,9 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from src.data import INTERNAL_RESERVED_COLS
-from src.evaluate import MODELS, write_csv
-from src.models import positive_scores
+from loan_default.config import DEFAULT_MODEL_DIR, DEFAULT_THRESHOLD, INTERNAL_RESERVED_COLS
+from loan_default.evaluate import MODELS, write_csv
+from loan_default.models import positive_scores
 
 RESERVED_COLS = INTERNAL_RESERVED_COLS
 
@@ -32,7 +32,7 @@ def score_saved_models(
     models_dir: Path,
     output_path: Path,
     split_name: str,
-    threshold: float = 0.5,
+    threshold: float = DEFAULT_THRESHOLD,
     feature_cols: list[str] | None = None,
 ) -> list[dict]:
     """Load all seven frozen .joblib pipelines and export aligned predictions."""
@@ -95,7 +95,7 @@ def score_saved_models(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("borrowers_csv", type=Path, help="Split borrower CSV (e.g. test_borrowers.csv)")
-    parser.add_argument("--models-dir", type=Path, default=Path("artifacts/models"))
+    parser.add_argument("--models-dir", type=Path, default=DEFAULT_MODEL_DIR)
     parser.add_argument("--split", choices=("validation", "test"), required=True)
     parser.add_argument("--threshold", type=float, default=None)
     parser.add_argument("--metadata", type=Path, default=None, help="Optional run_metadata.json to verify features")
@@ -104,7 +104,7 @@ def main() -> None:
     args = parser.parse_args()
 
     feature_cols = None
-    threshold = args.threshold if args.threshold is not None else 0.5
+    threshold = args.threshold if args.threshold is not None else DEFAULT_THRESHOLD
     if args.metadata is not None:
         meta = json.loads(args.metadata.read_text(encoding="utf-8"))
         feature_cols = meta["feature_cols"]

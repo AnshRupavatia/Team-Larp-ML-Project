@@ -5,8 +5,8 @@ import unittest
 
 import pandas as pd
 
-from src.data import DATASET_PROFILES, HOME_CREDIT_TIMING_UNCERTAIN, export_prepared_data, load_and_prepare, select_model_features
-from src.slices import assign_groups, fit_rules
+from loan_default.data import DATASET_PROFILES, HOME_CREDIT_TIMING_UNCERTAIN, export_prepared_data, load_and_prepare, select_model_features
+from loan_default.analysis.slices import assign_groups, fit_rules
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "synthetic_loans.csv"
 
@@ -94,7 +94,7 @@ class DataPipelineTest(unittest.TestCase):
             self.assertEqual(decisions["recoveries"], "drop")
             self.assertEqual(decisions["annual_inc"], "keep")
 
-            # Verify compatibility with src.slices.fit_rules and assign_groups.
+            # Verify compatibility with loan_default.analysis.slices.fit_rules and assign_groups.
             rules = fit_rules(out / "train_borrowers.csv", prepared.income_col, prepared.feature_cols)
             val_groups = assign_groups(out / "validation_borrowers.csv", rules, "validation")
             test_groups = assign_groups(out / "test_borrowers.csv", rules, "test")

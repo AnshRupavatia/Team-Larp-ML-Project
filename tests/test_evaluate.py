@@ -5,7 +5,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from src.evaluate import MODELS, load_predictions, write_csv
+from loan_default.evaluate import MODELS, load_predictions, write_csv
 
 
 def fixture_rows():
@@ -37,7 +37,7 @@ class EvaluationSmokeTest(unittest.TestCase):
                 for index, model in enumerate(MODELS)
             ])
             subprocess.run([
-                sys.executable, "-m", "src.evaluate", str(predictions), "--split", "validation",
+                sys.executable, "-m", "loan_default.evaluate", str(predictions), "--split", "validation",
                 "--slices", str(slices), "--efficiency", str(timings), "--output", str(output),
             ], check=True)
             with (output / "metrics.csv").open(newline="") as handle:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import json
 from pathlib import Path
 from typing import Iterable
@@ -13,95 +13,11 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-SENTINEL_STRINGS = frozenset({"", "na", "n/a", "nan", "null", "none", "?", "inf", "-inf"})
-INTERNAL_RESERVED_COLS = frozenset({
-    "borrower_id", "split", "target", "y_true", "y_pred", "score", "model_id", "threshold",
-})
-HOME_CREDIT_TIMING_UNCERTAIN = frozenset({
-    "AMT_CREDIT", "AMT_ANNUITY", "AMT_GOODS_PRICE", "EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3",
-})
-
-
-@dataclass(frozen=True)
-class DatasetProfile:
-    """Source-specific column mapping and leakage exclusion rules."""
-
-    name: str
-    borrower_id_col: str
-    date_col: str | None
-    label_col: str
-    income_col: str
-    positive_labels: tuple[str, ...]
-    negative_labels: tuple[str, ...]
-    excluded_cols: frozenset[str] = field(default_factory=frozenset)
-    percent_cols: frozenset[str] = field(default_factory=frozenset)
-    extra_sentinel_strings: frozenset[str] = field(default_factory=frozenset)
-    numeric_sentinels: dict[str, tuple[float, ...]] = field(default_factory=dict)
-
-
-DATASET_PROFILES: dict[str, DatasetProfile] = {
-    "lendingclub": DatasetProfile(
-        name="lendingclub",
-        borrower_id_col="member_id",
-        date_col="issue_d",
-        label_col="loan_status",
-        income_col="annual_inc",
-        positive_labels=(
-            "Charged Off",
-            "Default",
-            "Does not meet the credit policy. Status:Charged Off",
-        ),
-        negative_labels=(
-            "Fully Paid",
-            "Does not meet the credit policy. Status:Fully Paid",
-        ),
-        excluded_cols=frozenset({
-            "id", "member_id", "url", "desc", "title", "loan_status", "issue_d",
-            "pymnt_plan", "out_prncp", "out_prncp_inv", "total_pymnt", "total_pymnt_inv",
-            "total_rec_prncp", "total_rec_int", "total_rec_late_fee", "recoveries",
-            "collection_recovery_fee", "last_pymnt_d", "last_pymnt_amnt", "next_pymnt_d",
-            "last_credit_pull_d", "last_fico_range_high", "last_fico_range_low",
-            "debt_settlement_flag", "debt_settlement_flag_date", "settlement_status",
-            "settlement_date", "settlement_amount", "settlement_percentage", "settlement_term",
-            "hardship_flag", "hardship_type", "hardship_reason", "hardship_status",
-            "deferral_term", "hardship_amount", "hardship_start_date", "hardship_end_date",
-            "payment_plan_start_date", "hardship_length", "hardship_dpd", "hardship_loan_status",
-            "orig_projected_additional_accrued_interest", "hardship_payoff_balance_amount",
-            "hardship_last_payment_amount", "funded_amnt", "funded_amnt_inv", "policy_code",
-        }),
-        percent_cols=frozenset({"int_rate", "revol_util"}),
-    ),
-    "bondora": DatasetProfile(
-        name="bondora",
-        borrower_id_col="PartyId",
-        date_col="LoanDate",
-        label_col="Status",
-        income_col="IncomeTotal",
-        positive_labels=("Late", "Defaulted"),
-        negative_labels=("Repaid",),
-        excluded_cols=frozenset({
-            "LoanId", "LoanNumber", "PartyId", "UserName", "LoanDate", "Status",
-            "DefaultDate", "ContractEndDate", "LastPaymentOn", "CurrentDebtDaysPrimary",
-            "CurrentDebtDaysSecondary", "PrincipalRecovery", "InterestRecovery",
-            "RecoveryStage", "StageActiveSince", "PrincipalPaymentsMade",
-            "InterestAndPenaltyPaymentsMade", "PrincipalBalance", "InterestAndPenaltyBalance",
-            "NoOfPreviousLoansBeforeLoan", "GracePeriodStart", "GracePeriodEnd",
-        }),
-    ),
-    "home_credit": DatasetProfile(
-        name="home_credit",
-        borrower_id_col="SK_ID_CURR",
-        date_col=None,
-        label_col="TARGET",
-        income_col="AMT_INCOME_TOTAL",
-        positive_labels=("1", "1.0"),
-        negative_labels=("0", "0.0"),
-        excluded_cols=frozenset({"SK_ID_CURR", "TARGET"}),
-        extra_sentinel_strings=frozenset({"xna"}),
-        numeric_sentinels={"DAYS_EMPLOYED": (365243, 365243.0)},
-    ),
-}
-
+from loan_default.config import (
+    DATASET_PROFILES, DEFAULT_SAMPLE_SIZE, DEFAULT_SPLITS_DIR, DatasetProfile,
+    HOME_CREDIT_TIMING_UNCERTAIN, INTERNAL_RESERVED_COLS, MIN_BORROWERS, MIN_FEATURES,
+    RANDOM_SEED, SENTINEL_STRINGS, TEST_SIZE, TRAIN_SIZE, VALIDATION_SIZE,
+)
 
 @dataclass
 class AuditSummary:
@@ -173,7 +89,7 @@ def prepare_cohort(
     raw_df: pd.DataFrame,
     profile: DatasetProfile,
     max_rows: int | None = None,
-    seed: int = 42,
+    seed: int = RANDOM_SEED,
     min_borrowers: int = 0,
 ) -> tuple[pd.DataFrame, AuditSummary]:
     """Filter missing keys, deduplicate borrowers without label leakage, and map outcomes."""
@@ -357,10 +273,10 @@ def select_model_features(
 
 def split_cohort(
     df: pd.DataFrame,
-    seed: int = 42,
-    train_frac: float = 0.70,
-    val_frac: float = 0.15,
-    test_frac: float = 0.15,
+    seed: int = RANDOM_SEED,
+    train_frac: float = TRAIN_SIZE,
+    val_frac: float = VALIDATION_SIZE,
+    test_frac: float = TEST_SIZE,
 ) -> dict[str, pd.DataFrame]:
     """Create a reproducible stratified 70/15/15 split and verify split invariants."""
     if not np.isclose(train_frac + val_frac + test_frac, 1.0):
@@ -404,8 +320,8 @@ def split_cohort(
 def load_and_prepare(
     input_path: Path,
     profile_name: str = "lendingclub",
-    max_rows: int | None = 120_000,
-    seed: int = 42,
+    max_rows: int | None = DEFAULT_SAMPLE_SIZE,
+    seed: int = RANDOM_SEED,
     min_borrowers: int = 0,
     min_features: int = 0,
 ) -> PreparedDataset:
@@ -508,12 +424,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input_csv", type=Path, help="Path to raw lender CSV")
     parser.add_argument("--profile", default="lendingclub", choices=sorted(DATASET_PROFILES))
-    parser.add_argument("--output-dir", type=Path, default=Path("artifacts"))
-    parser.add_argument("--max-rows", type=int, default=120_000)
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_SPLITS_DIR)
+    parser.add_argument("--max-rows", type=int, default=DEFAULT_SAMPLE_SIZE)
     parser.add_argument("--no-sample", action="store_true", help="Keep all eligible borrowers without sampling")
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--min-borrowers", type=int, default=100_000)
-    parser.add_argument("--min-features", type=int, default=50)
+    parser.add_argument("--seed", type=int, default=RANDOM_SEED)
+    parser.add_argument("--min-borrowers", type=int, default=MIN_BORROWERS)
+    parser.add_argument("--min-features", type=int, default=MIN_FEATURES)
     parser.add_argument("--features-out", type=Path, default=None)
     parser.add_argument("--audit-out", type=Path, default=None)
     args = parser.parse_args()

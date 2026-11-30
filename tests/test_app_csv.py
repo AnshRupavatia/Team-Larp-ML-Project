@@ -10,12 +10,12 @@ import pandas as pd
 from sklearn.tree import DecisionTreeClassifier
 from streamlit.testing.v1 import AppTest
 
-from app import prepare_inputs, read_uploaded_csv, score_input
+from app.app import prepare_inputs, read_uploaded_csv, score_input
 
 
 class AppCsvTest(unittest.TestCase):
     def test_home_credit_upload_matches_training_cleanup_for_legacy_schema(self):
-        from src.data import DATASET_PROFILES, clean_sentinels
+        from loan_default.data import DATASET_PROFILES, clean_sentinels
 
         schema = {
             "feature_names": ["AMT_INCOME_TOTAL", "DAYS_EMPLOYED", "ORGANIZATION_TYPE"],
@@ -48,7 +48,7 @@ class AppCsvTest(unittest.TestCase):
             (root / "run_metadata.json").write_text('{"threshold": 0.5}', encoding="utf-8")
             classifier = DecisionTreeClassifier().fit(pd.DataFrame({"amount": [100.0, 900.0]}), [0, 1])
             joblib.dump(classifier, root / "models/decision_tree.joblib")
-            page = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py")).run()
+            page = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app" / "app.py")).run()
             page.file_uploader[0].set_value(("bad.csv", b"amount\n100,200\n", "text/csv")).run()
             self.assertFalse(page.exception)
             self.assertIn("same number of columns", page.error[0].value)

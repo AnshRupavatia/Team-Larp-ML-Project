@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from src.slices import assign_groups, fit_rules
+from loan_default.analysis.slices import assign_groups, fit_rules
 
 
 class SliceRulesTest(unittest.TestCase):

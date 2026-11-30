@@ -9,13 +9,13 @@ import unittest
 import joblib
 import numpy as np
 
-from src.cost_policy import fit_policies
-from src.data import export_prepared_data, load_and_prepare
-from src.evaluate import MODELS, load_predictions
-from src.models import AdaptivePCA, ModelConfig, build_all_pipelines
-from src.preprocess import infer_feature_types
-from src.score import verify_manifest
-from src.train import train_and_export
+from loan_default.cost_sensitive import fit_policies
+from loan_default.data import export_prepared_data, load_and_prepare
+from loan_default.evaluate import MODELS, load_predictions
+from loan_default.models import AdaptivePCA, ModelConfig, build_all_pipelines
+from loan_default.preprocessing import infer_feature_types
+from loan_default.score import verify_manifest
+from loan_default.train import train_and_export
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "synthetic_loans.csv"
 
@@ -69,7 +69,7 @@ class ModelsAndTrainingTest(unittest.TestCase):
 
             subprocess.run(
                 [
-                    sys.executable, "-m", "src.train",
+                    sys.executable, "-m", "loan_default.train",
                     "--splits-dir", str(splits_dir),
                     "--output-dir", str(out_dir),
                     "--threads", "1",
@@ -104,7 +104,7 @@ class ModelsAndTrainingTest(unittest.TestCase):
             # Verify evaluation script and cost policy consume the exports cleanly.
             subprocess.run(
                 [
-                    sys.executable, "-m", "src.evaluate",
+                    sys.executable, "-m", "loan_default.evaluate",
                     str(out_dir / "predictions.csv"),
                     "--split", "validation",
                     "--efficiency", str(out_dir / "efficiency.csv"),
@@ -158,7 +158,7 @@ class ModelsAndTrainingTest(unittest.TestCase):
             test_preds = out_dir / "test_predictions.csv"
             subprocess.run(
                 [
-                    sys.executable, "-m", "src.score",
+                    sys.executable, "-m", "loan_default.score",
                     str(splits_dir / "test_borrowers.csv"),
                     "--models-dir", str(out_dir / "models"),
                     "--metadata", str(out_dir / "run_metadata.json"),
@@ -170,7 +170,7 @@ class ModelsAndTrainingTest(unittest.TestCase):
             )
             subprocess.run(
                 [
-                    sys.executable, "-m", "src.evaluate",
+                    sys.executable, "-m", "loan_default.evaluate",
                     str(test_preds),
                     "--split", "test",
                     "--efficiency", str(out_dir / "efficiency.csv"),

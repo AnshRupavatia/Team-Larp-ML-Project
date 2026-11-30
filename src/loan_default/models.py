@@ -18,8 +18,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
-from src.evaluate import MODELS
-from src.preprocess import build_preprocessor
+from loan_default.config import MODELS, RANDOM_SEED
+from loan_default.preprocessing import build_preprocessor
 
 MODEL_IDS = MODELS
 
@@ -28,7 +28,7 @@ MODEL_IDS = MODELS
 class ModelConfig:
     """Shared complexity, preprocessing, and resource settings for benchmarks."""
 
-    seed: int = 42
+    seed: int = RANDOM_SEED
     threads: int = 1
     max_categories: int = 25
     pca_variance: float = 0.95
@@ -61,7 +61,7 @@ class AdaptivePCA(BaseEstimator, TransformerMixin):
         max_incremental_components: int = 32,
         batch_size: int = 2048,
         force_incremental: bool = False,
-        random_state: int = 42,
+        random_state: int = RANDOM_SEED,
     ) -> None:
         self.variance_threshold = variance_threshold
         self.max_incremental_components = max_incremental_components

@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $projectDir = Split-Path -Parent $PSScriptRoot
 
 if (-not $RunDir) {
-    $RunDir = Join-Path $projectDir 'artifacts/run'
+    $RunDir = Join-Path $projectDir 'models/primary'
 }
 if (-not (Test-Path -LiteralPath $RunDir -PathType Container)) {
     throw "Run folder '$RunDir' was not found. Get the frozen Home Credit run folder from the team and pass its path with -RunDir."
@@ -48,7 +48,7 @@ if (-not $pythonCommand) {
 }
 
 $previousArtifacts = $env:LOAN_ARTIFACTS
-$appPath = Join-Path $projectDir 'app.py'
+$appPath = Join-Path $projectDir 'app/app.py'
 Push-Location -LiteralPath $projectDir
 try {
     $env:LOAN_ARTIFACTS = $runPath

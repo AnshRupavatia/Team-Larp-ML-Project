@@ -11,11 +11,13 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.evaluate import MODELS
-from src.data import DATASET_PROFILES, clean_sentinels
-from src.models import positive_scores
+from loan_default.config import (
+    ARTIFACTS_ENV, DEFAULT_DEMO_RUN, INPUT_SCHEMA_FILE, METRICS_FILE, MODELS, MODELS_SUBDIR, RUN_METADATA_FILE,
+)
+from loan_default.data import DATASET_PROFILES, clean_sentinels
+from loan_default.models import positive_scores
 
-ARTIFACTS = Path(os.environ.get("LOAN_ARTIFACTS", "artifacts/run"))
+ARTIFACTS = Path(os.environ.get(ARTIFACTS_ENV, str(DEFAULT_DEMO_RUN)))
 DISPLAY_NAMES = {model: model.replace("_", " ").title() for model in MODELS}
 
 
@@ -101,12 +103,12 @@ def main():
     st.title("Loan Risk Benchmarks")
     st.caption("Course demo · Compare model scores for payment difficulties.")
     try:
-        schema = json.loads((ARTIFACTS / "input_schema.json").read_text(encoding="utf-8"))
-        meta = json.loads((ARTIFACTS / "run_metadata.json").read_text(encoding="utf-8"))
+        schema = json.loads((ARTIFACTS / INPUT_SCHEMA_FILE).read_text(encoding="utf-8"))
+        meta = json.loads((ARTIFACTS / RUN_METADATA_FILE).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         st.info("Generate the trained artifacts with the commands in the README, then reload.")
         return
-    models = [model for model in MODELS if (ARTIFACTS / "models" / f"{model}.joblib").is_file()]
+    models = [model for model in MODELS if (ARTIFACTS / MODELS_SUBDIR / f"{model}.joblib").is_file()]
     if not models:
         st.error("No saved model files found. Train the pipelines before starting the demo.")
         return
@@ -120,7 +122,7 @@ def main():
     if upload is not None or use_sample:
         try:
             raw = sample if upload is None or use_sample else read_uploaded_csv(upload.getvalue())
-            path = ARTIFACTS / "models" / f"{model_id}.joblib"
+            path = ARTIFACTS / MODELS_SUBDIR / f"{model_id}.joblib"
             result = score_input(raw, schema, load_pipeline(path, path.stat().st_mtime_ns), threshold)
             st.caption(f"Flag threshold {threshold:.2f}")
             st.dataframe(result, hide_index=True)
@@ -129,7 +131,7 @@ def main():
             st.error(str(exc))
 
     for split in ("test", "validation"):
-        metrics = ARTIFACTS / split / "metrics.csv"
+        metrics = ARTIFACTS / split / METRICS_FILE
         if metrics.is_file():
             st.subheader(f"{split.title()} benchmark")
             frame = pd.read_csv(metrics)

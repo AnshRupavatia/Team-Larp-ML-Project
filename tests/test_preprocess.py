@@ -6,9 +6,9 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from src.data import load_and_prepare
-from src.eda import run_eda
-from src.preprocess import (
+from loan_default.data import load_and_prepare
+from loan_default.analysis.eda import run_eda
+from loan_default.preprocessing import (
     build_input_schema,
     build_preprocessor,
     infer_feature_types,
