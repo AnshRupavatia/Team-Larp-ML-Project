@@ -18,6 +18,7 @@ def main():
     if not run.is_dir():
         parser.error(f"{run} is missing. See models/README.md for setup.")
     env = {**os.environ, ARTIFACTS_ENV: str(run)}
+    env.setdefault("STREAMLIT_GLOBAL_DEVELOPMENT_MODE", "false")
     cmd = [sys.executable, "-m", "streamlit", "run", str(PROJECT_ROOT / "app" / "app.py")]
     if args.headless:
         cmd += ["--server.headless", "true"]

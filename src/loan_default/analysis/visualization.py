@@ -5,10 +5,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score, roc_curve
+from sklearn.metrics import (
+    average_precision_score, brier_score_loss, log_loss, precision_recall_curve, roc_auc_score, roc_curve,
+)
 
 from loan_default.analysis.errors import error_metrics
-from loan_default.config import MODELS
 
 
 def score_plots(groups, split, output):
@@ -16,13 +17,14 @@ def score_plots(groups, split, output):
     pr_fig, pr_ax = plt.subplots()
     band_fig, band_ax = plt.subplots()
     metrics = []
-    for model in MODELS:
+    for model in groups:
         actual, score, thresholds, predicted = np.array(list(groups[model].values())).T
         auc = roc_auc_score(actual, score)
         ap = average_precision_score(actual, score)
         metrics.append({
             "model_id": model, "split": split, "threshold": thresholds[0],
             "roc_auc": auc, "average_precision": ap, "prevalence": actual.mean(),
+            "brier": brier_score_loss(actual, score), "log_loss": log_loss(actual, score, labels=[0, 1]),
             **error_metrics(actual, predicted),
         })
         fpr, tpr, _ = roc_curve(actual, score)

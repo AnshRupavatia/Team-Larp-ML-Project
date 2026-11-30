@@ -36,6 +36,9 @@ MODELS = (
     "pca_logistic", "decision_tree", "random_forest", "adaboost",
     "gradient_boosting", "xgboost", "logistic_reference",
 )
+AUDIT_MODELS = (*MODELS, "lightgbm", "catboost")
+AUDIT_RUN = MODELS_DIR / "audited"
+AUDIT_SPLITS = PROCESSED_DATA_DIR / "audited"
 SENTINEL_STRINGS = frozenset({"", "na", "n/a", "nan", "null", "none", "?", "inf", "-inf"})
 INTERNAL_RESERVED_COLS = frozenset({
     BORROWER_ID_COLUMN, SPLIT_COLUMN, TARGET_COLUMN, "y_true", "y_pred", "score", "model_id", "threshold",

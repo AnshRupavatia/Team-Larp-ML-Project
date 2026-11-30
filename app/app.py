@@ -12,13 +12,15 @@ import pandas as pd
 import streamlit as st
 
 from loan_default.config import (
-    ARTIFACTS_ENV, DEFAULT_DEMO_RUN, INPUT_SCHEMA_FILE, METRICS_FILE, MODELS, MODELS_SUBDIR, RUN_METADATA_FILE,
+    ARTIFACTS_ENV, AUDIT_MODELS, DEFAULT_DEMO_RUN, INPUT_SCHEMA_FILE, METRICS_FILE, MODELS, MODELS_SUBDIR, RUN_METADATA_FILE,
 )
 from loan_default.data import DATASET_PROFILES, clean_sentinels
 from loan_default.models import positive_scores
 
 ARTIFACTS = Path(os.environ.get(ARTIFACTS_ENV, str(DEFAULT_DEMO_RUN)))
-DISPLAY_NAMES = {model: model.replace("_", " ").title() for model in MODELS}
+DISPLAY_NAMES = {model: model.replace("_", " ").title() for model in AUDIT_MODELS}
+DISPLAY_NAMES.update(xgboost="XGBoost", lightgbm="LightGBM", catboost="CatBoost", adaboost="AdaBoost",
+                     pca_logistic="PCA + logistic regression", logistic_reference="Logistic regression")
 
 
 def prepare_inputs(raw, schema):
@@ -98,6 +100,57 @@ def load_pipeline(path, modified_ns):
     return joblib.load(path)
 
 
+def pipeline_for(model_id):
+    path = ARTIFACTS / MODELS_SUBDIR / f"{model_id}.joblib"
+    return load_pipeline(path, path.stat().st_mtime_ns)
+
+
+def choose_upload():
+    st.session_state["score_source"] = "upload"
+
+
+def editable_example(sample, schema):
+    with st.expander("Enter application features", expanded=True):
+        st.caption("Other fields use the values in the example CSV. Clear a field to use the model’s missing-value handling.")
+        edited = sample.copy()
+        left, right = st.columns(2)
+        for column, field, label in (
+            (left, "AMT_INCOME_TOTAL", "Income"),
+            (right, "DAYS_EMPLOYED", "Employment days (negative for past start dates)"),
+        ):
+            default = sample.at[0, field]
+            edited[field] = column.text_input(label, "" if pd.isna(default) else str(default))
+        for column, field, label in ((left, "NAME_CONTRACT_TYPE", "Contract type"), (right, "NAME_INCOME_TYPE", "Income type")):
+            allowed = schema["categorical_features"][field]["allowed_categories"]
+            edited[field] = column.selectbox(label, [*allowed, ""], format_func=lambda value: value or "(missing)")
+        return edited
+
+
+def explain_row(raw, schema, pipeline, model_id):
+    inputs = prepare_inputs(raw.iloc[:1], schema)
+    if model_id == "xgboost":
+        from xgboost import DMatrix
+
+        encoded = pipeline[0].transform(inputs)
+        values = pipeline["classifier"].get_booster().predict(DMatrix(encoded, nthread=2), pred_contribs=True)[0, :-1]
+        table = pd.DataFrame({"feature": pipeline[0].get_feature_names_out(), "contribution": values})
+        caption = "TreeSHAP for the first submitted row. Contributions are in raw model log-odds."
+    else:
+        baseline = prepare_inputs(demo_row(schema), schema)
+        original = positive_scores(pipeline, inputs)[0]
+        features = schema["feature_names"]
+        variants = pd.concat([inputs] * len(features), ignore_index=True)
+        for index, feature in enumerate(features):
+            variants.at[index, feature] = baseline.at[0, feature]
+        table = pd.DataFrame({
+            "feature": features, "contribution": original - positive_scores(pipeline, variants),
+        })
+        caption = "First row: score change when each field is individually replaced by the example value."
+    st.caption(caption)
+    top = table["contribution"].abs().nlargest(7).index
+    st.bar_chart(table.loc[top].set_index("feature"))
+
+
 def main():
     st.set_page_config(page_title="Loan Risk Benchmarks", layout="wide")
     st.title("Loan Risk Benchmarks")
@@ -108,7 +161,11 @@ def main():
     except (OSError, ValueError):
         st.info("Generate the trained artifacts with the commands in the README, then reload.")
         return
-    models = [model for model in MODELS if (ARTIFACTS / MODELS_SUBDIR / f"{model}.joblib").is_file()]
+    suite = tuple(meta.get("model_ids", MODELS))
+    if suite not in (MODELS, AUDIT_MODELS):
+        st.error("The model bundle specifies an unsupported model suite.")
+        return
+    models = [model for model in suite if (ARTIFACTS / MODELS_SUBDIR / f"{model}.joblib").is_file()]
     if not models:
         st.error("No saved model files found. Train the pipelines before starting the demo.")
         return
@@ -116,17 +173,51 @@ def main():
     model_id = st.selectbox("Model", models, format_func=DISPLAY_NAMES.get)
     threshold = float(meta["threshold"])
     sample = demo_row(schema)
+    audited = suite == AUDIT_MODELS
+    if audited:
+        threshold = st.slider("Flag threshold", 0.0, 1.0, threshold, 0.01)
+        grid_path = ARTIFACTS / "validation_cost_grid.csv"
+        if grid_path.is_file():
+            ratio = st.selectbox("Missed adverse : false flag cost", [2, 5, 10, 20, 50], index=2)
+            grid = pd.read_csv(grid_path)
+            matching = grid[(grid.model_id == model_id) & (grid.ratio == ratio)]
+            cost = matching.loc[(matching.threshold - threshold).abs().idxmin(), "cost_per_1000"]
+            st.metric("Validation cost per 1,000 applications", f"{cost:.1f} units")
+        edited = editable_example(sample, schema)
+        compare = st.checkbox("Compare all models on the first row")
+        explain = st.checkbox("Explain the first row")
     st.download_button("Download example CSV", sample.to_csv(index=False), "example.csv", "text/csv", on_click="ignore")
-    upload = st.file_uploader("Borrower input CSV", type="csv")
+    upload = st.file_uploader("Borrower input CSV", type="csv", on_change=choose_upload if audited else None)
     use_sample = st.button("Score example")
-    if upload is not None or use_sample:
+    use_edited = audited and st.button("Score entered features")
+    if audited and (use_sample or use_edited):
+        st.session_state["score_source"] = "sample" if use_sample else "edited"
+    source = st.session_state.get("score_source") if audited else "sample" if use_sample else "upload"
+    if source in ("sample", "edited") or (source == "upload" and upload is not None):
         try:
-            raw = sample if upload is None or use_sample else read_uploaded_csv(upload.getvalue())
-            path = ARTIFACTS / MODELS_SUBDIR / f"{model_id}.joblib"
-            result = score_input(raw, schema, load_pipeline(path, path.stat().st_mtime_ns), threshold)
+            raw = edited if source == "edited" else sample if source == "sample" else read_uploaded_csv(upload.getvalue())
+            if source == "edited" and (prepare_inputs(raw, schema)["AMT_INCOME_TOTAL"] < 0).any():
+                raise ValueError("Income must be zero or positive.")
+            pipeline = pipeline_for(model_id)
+            result = score_input(raw, schema, pipeline, threshold)
+            if audited:
+                result["decision"] = np.where(result.flag_at_threshold, "Flag for review", "Pass screen")
+                result["risk_category"] = np.where(result.flag_at_threshold, "Elevated", "Below cutoff")
+                st.caption("Score is the pipeline’s raw predicted probability for payment difficulties.")
+                st.caption(f"Scored {len(result):,} application rows")
             st.caption(f"Flag threshold {threshold:.2f}")
             st.dataframe(result, hide_index=True)
             st.download_button("Download scores", result.to_csv(index=False), "scores.csv", "text/csv", on_click="ignore")
+            if audited and compare:
+                rows = []
+                for name in models:
+                    score = score_input(raw.iloc[:1], schema, pipeline_for(name), threshold)["score"].iat[0]
+                    rows.append({"model": DISPLAY_NAMES[name], "score": score, "flag_at_threshold": score >= threshold})
+                st.subheader("First-row comparison")
+                st.dataframe(pd.DataFrame(rows), hide_index=True)
+            if audited and explain:
+                st.subheader(f"{DISPLAY_NAMES[model_id]} explanation")
+                explain_row(raw, schema, pipeline, model_id)
         except (OSError, ValueError) as exc:
             st.error(str(exc))
 
@@ -139,6 +230,12 @@ def main():
                 frame[["model_id", "roc_auc", "average_precision", "precision", "recall", "f1"]],
                 hide_index=True,
             )
+            if audited:
+                with st.expander(f"{split.title()} ROC and confusion matrices"):
+                    for name in ("roc", "confusion_matrices"):
+                        image = ARTIFACTS / split / f"{name}.png"
+                        if image.is_file():
+                            st.image(str(image))
             break
 
 

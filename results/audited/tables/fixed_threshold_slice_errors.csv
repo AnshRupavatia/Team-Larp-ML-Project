@@ -1,0 +1,190 @@
+model_id,split,slice_name,slice_value,n,actual_positive,actual_negative,tn,fp,fn,tp,false_positive_rate,false_negative_rate,precision,recall,f1,balanced_accuracy,mcc,small_outcome_group
+pca_logistic,test,income_band,lower,6037,519,5518,5518,0,519,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,income_band,lower,6037,519,5518,5518,0,519,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,income_band,lower,6037,519,5518,5518,0,519,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,income_band,lower,6037,519,5518,5518,0,519,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,income_band,lower,6037,519,5518,5518,0,519,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,income_band,lower,6037,519,5518,5518,0,519,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,income_band,lower,6037,519,5518,5518,0,519,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,income_band,lower,6037,519,5518,5518,0,519,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,income_band,lower,6037,519,5518,5518,0,519,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,income_band,middle,6576,559,6017,6016,1,559,0,0.00016619577862722287,1.0,0.0,0.0,0.0,0.4999169021106864,-0.0037589627291152007,False
+decision_tree,test,income_band,middle,6576,559,6017,6017,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,income_band,middle,6576,559,6017,6017,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,income_band,middle,6576,559,6017,6017,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,income_band,middle,6576,559,6017,6017,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,income_band,middle,6576,559,6017,6017,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,income_band,middle,6576,559,6017,6017,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,income_band,middle,6576,559,6017,6017,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,income_band,middle,6576,559,6017,6017,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,income_band,upper,5387,375,5012,5012,0,375,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,income_band,upper,5387,375,5012,5012,0,375,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,income_band,upper,5387,375,5012,5012,0,375,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,income_band,upper,5387,375,5012,5012,0,375,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,income_band,upper,5387,375,5012,5011,1,375,0,0.00019952114924181964,1.0,0.0,0.0,0.0,0.4999002394253791,-0.0037271504872839773,False
+xgboost,test,income_band,upper,5387,375,5012,5012,0,375,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,income_band,upper,5387,375,5012,5012,0,375,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,income_band,upper,5387,375,5012,5012,0,375,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,income_band,upper,5387,375,5012,5012,0,375,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,employment_years_band,lower,4919,559,4360,4360,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,employment_years_band,lower,4919,559,4360,4360,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,employment_years_band,lower,4919,559,4360,4360,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,employment_years_band,lower,4919,559,4360,4360,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,employment_years_band,lower,4919,559,4360,4359,1,559,0,0.00022935779816513763,1.0,0.0,0.0,0.0,0.49988532110091743,-0.0051058540582108155,False
+xgboost,test,employment_years_band,lower,4919,559,4360,4360,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,employment_years_band,lower,4919,559,4360,4360,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,employment_years_band,lower,4919,559,4360,4360,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,employment_years_band,lower,4919,559,4360,4360,0,559,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,employment_years_band,middle,5032,454,4578,4578,0,454,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,employment_years_band,middle,5032,454,4578,4578,0,454,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,employment_years_band,middle,5032,454,4578,4578,0,454,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,employment_years_band,middle,5032,454,4578,4578,0,454,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,employment_years_band,middle,5032,454,4578,4578,0,454,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,employment_years_band,middle,5032,454,4578,4578,0,454,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,employment_years_band,middle,5032,454,4578,4578,0,454,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,employment_years_band,middle,5032,454,4578,4578,0,454,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,employment_years_band,middle,5032,454,4578,4578,0,454,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,employment_years_band,missing,3227,165,3062,3062,0,165,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,employment_years_band,missing,3227,165,3062,3062,0,165,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,employment_years_band,missing,3227,165,3062,3062,0,165,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,employment_years_band,missing,3227,165,3062,3062,0,165,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,employment_years_band,missing,3227,165,3062,3062,0,165,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,employment_years_band,missing,3227,165,3062,3062,0,165,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,employment_years_band,missing,3227,165,3062,3062,0,165,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,employment_years_band,missing,3227,165,3062,3062,0,165,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,employment_years_band,missing,3227,165,3062,3062,0,165,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,employment_years_band,upper,4822,275,4547,4546,1,275,0,0.00021992522542335605,1.0,0.0,0.0,0.0,0.4998900373872883,-0.0035418919151795317,False
+decision_tree,test,employment_years_band,upper,4822,275,4547,4547,0,275,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,employment_years_band,upper,4822,275,4547,4547,0,275,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,employment_years_band,upper,4822,275,4547,4547,0,275,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,employment_years_band,upper,4822,275,4547,4547,0,275,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,employment_years_band,upper,4822,275,4547,4547,0,275,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,employment_years_band,upper,4822,275,4547,4547,0,275,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,employment_years_band,upper,4822,275,4547,4547,0,275,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,employment_years_band,upper,4822,275,4547,4547,0,275,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,NAME_CONTRACT_TYPE,Cash loans,16315,1354,14961,14960,1,1354,0,6.684045184145445e-05,1.0,0.0,0.0,0.0,0.49996657977407927,-0.00235531388168611,False
+decision_tree,test,NAME_CONTRACT_TYPE,Cash loans,16315,1354,14961,14961,0,1354,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,NAME_CONTRACT_TYPE,Cash loans,16315,1354,14961,14961,0,1354,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,NAME_CONTRACT_TYPE,Cash loans,16315,1354,14961,14961,0,1354,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,NAME_CONTRACT_TYPE,Cash loans,16315,1354,14961,14960,1,1354,0,6.684045184145445e-05,1.0,0.0,0.0,0.0,0.49996657977407927,-0.00235531388168611,False
+xgboost,test,NAME_CONTRACT_TYPE,Cash loans,16315,1354,14961,14961,0,1354,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,NAME_CONTRACT_TYPE,Cash loans,16315,1354,14961,14961,0,1354,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,NAME_CONTRACT_TYPE,Cash loans,16315,1354,14961,14961,0,1354,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,NAME_CONTRACT_TYPE,Cash loans,16315,1354,14961,14961,0,1354,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,NAME_CONTRACT_TYPE,Revolving loans,1685,99,1586,1586,0,99,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,NAME_CONTRACT_TYPE,Revolving loans,1685,99,1586,1586,0,99,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,NAME_CONTRACT_TYPE,Revolving loans,1685,99,1586,1586,0,99,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,NAME_CONTRACT_TYPE,Revolving loans,1685,99,1586,1586,0,99,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,NAME_CONTRACT_TYPE,Revolving loans,1685,99,1586,1586,0,99,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,NAME_CONTRACT_TYPE,Revolving loans,1685,99,1586,1586,0,99,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,NAME_CONTRACT_TYPE,Revolving loans,1685,99,1586,1586,0,99,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,NAME_CONTRACT_TYPE,Revolving loans,1685,99,1586,1586,0,99,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,NAME_CONTRACT_TYPE,Revolving loans,1685,99,1586,1586,0,99,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,NAME_INCOME_TYPE,Commercial associate,4158,303,3855,3854,1,303,0,0.00025940337224383917,1.0,0.0,0.0,0.0,0.4998702983138781,-0.004348296108242432,False
+decision_tree,test,NAME_INCOME_TYPE,Commercial associate,4158,303,3855,3855,0,303,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,NAME_INCOME_TYPE,Commercial associate,4158,303,3855,3855,0,303,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,NAME_INCOME_TYPE,Commercial associate,4158,303,3855,3855,0,303,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,NAME_INCOME_TYPE,Commercial associate,4158,303,3855,3855,0,303,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,NAME_INCOME_TYPE,Commercial associate,4158,303,3855,3855,0,303,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,NAME_INCOME_TYPE,Commercial associate,4158,303,3855,3855,0,303,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,NAME_INCOME_TYPE,Commercial associate,4158,303,3855,3855,0,303,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,NAME_INCOME_TYPE,Commercial associate,4158,303,3855,3855,0,303,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,NAME_INCOME_TYPE,Maternity leave,1,0,1,1,0,0,0,0.0,,,,,,,True
+decision_tree,test,NAME_INCOME_TYPE,Maternity leave,1,0,1,1,0,0,0,0.0,,,,,,,True
+random_forest,test,NAME_INCOME_TYPE,Maternity leave,1,0,1,1,0,0,0,0.0,,,,,,,True
+adaboost,test,NAME_INCOME_TYPE,Maternity leave,1,0,1,1,0,0,0,0.0,,,,,,,True
+gradient_boosting,test,NAME_INCOME_TYPE,Maternity leave,1,0,1,1,0,0,0,0.0,,,,,,,True
+xgboost,test,NAME_INCOME_TYPE,Maternity leave,1,0,1,1,0,0,0,0.0,,,,,,,True
+logistic_reference,test,NAME_INCOME_TYPE,Maternity leave,1,0,1,1,0,0,0,0.0,,,,,,,True
+lightgbm,test,NAME_INCOME_TYPE,Maternity leave,1,0,1,1,0,0,0,0.0,,,,,,,True
+catboost,test,NAME_INCOME_TYPE,Maternity leave,1,0,1,1,0,0,0,0.0,,,,,,,True
+pca_logistic,test,NAME_INCOME_TYPE,Pensioner,3225,164,3061,3061,0,164,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,NAME_INCOME_TYPE,Pensioner,3225,164,3061,3061,0,164,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,NAME_INCOME_TYPE,Pensioner,3225,164,3061,3061,0,164,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,NAME_INCOME_TYPE,Pensioner,3225,164,3061,3061,0,164,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,NAME_INCOME_TYPE,Pensioner,3225,164,3061,3061,0,164,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,NAME_INCOME_TYPE,Pensioner,3225,164,3061,3061,0,164,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,NAME_INCOME_TYPE,Pensioner,3225,164,3061,3061,0,164,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,NAME_INCOME_TYPE,Pensioner,3225,164,3061,3061,0,164,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,NAME_INCOME_TYPE,Pensioner,3225,164,3061,3061,0,164,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,NAME_INCOME_TYPE,State servant,1239,77,1162,1162,0,77,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,NAME_INCOME_TYPE,State servant,1239,77,1162,1162,0,77,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,NAME_INCOME_TYPE,State servant,1239,77,1162,1162,0,77,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,NAME_INCOME_TYPE,State servant,1239,77,1162,1162,0,77,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,NAME_INCOME_TYPE,State servant,1239,77,1162,1162,0,77,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,NAME_INCOME_TYPE,State servant,1239,77,1162,1162,0,77,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,NAME_INCOME_TYPE,State servant,1239,77,1162,1162,0,77,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,NAME_INCOME_TYPE,State servant,1239,77,1162,1162,0,77,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,NAME_INCOME_TYPE,State servant,1239,77,1162,1162,0,77,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,NAME_INCOME_TYPE,Student,2,0,2,2,0,0,0,0.0,,,,,,,True
+decision_tree,test,NAME_INCOME_TYPE,Student,2,0,2,2,0,0,0,0.0,,,,,,,True
+random_forest,test,NAME_INCOME_TYPE,Student,2,0,2,2,0,0,0,0.0,,,,,,,True
+adaboost,test,NAME_INCOME_TYPE,Student,2,0,2,2,0,0,0,0.0,,,,,,,True
+gradient_boosting,test,NAME_INCOME_TYPE,Student,2,0,2,2,0,0,0,0.0,,,,,,,True
+xgboost,test,NAME_INCOME_TYPE,Student,2,0,2,2,0,0,0,0.0,,,,,,,True
+logistic_reference,test,NAME_INCOME_TYPE,Student,2,0,2,2,0,0,0,0.0,,,,,,,True
+lightgbm,test,NAME_INCOME_TYPE,Student,2,0,2,2,0,0,0,0.0,,,,,,,True
+catboost,test,NAME_INCOME_TYPE,Student,2,0,2,2,0,0,0,0.0,,,,,,,True
+pca_logistic,test,NAME_INCOME_TYPE,Unemployed,2,1,1,1,0,1,0,0.0,1.0,,0.0,0.0,0.5,0.0,True
+decision_tree,test,NAME_INCOME_TYPE,Unemployed,2,1,1,1,0,1,0,0.0,1.0,,0.0,0.0,0.5,0.0,True
+random_forest,test,NAME_INCOME_TYPE,Unemployed,2,1,1,1,0,1,0,0.0,1.0,,0.0,0.0,0.5,0.0,True
+adaboost,test,NAME_INCOME_TYPE,Unemployed,2,1,1,1,0,1,0,0.0,1.0,,0.0,0.0,0.5,0.0,True
+gradient_boosting,test,NAME_INCOME_TYPE,Unemployed,2,1,1,1,0,1,0,0.0,1.0,,0.0,0.0,0.5,0.0,True
+xgboost,test,NAME_INCOME_TYPE,Unemployed,2,1,1,1,0,1,0,0.0,1.0,,0.0,0.0,0.5,0.0,True
+logistic_reference,test,NAME_INCOME_TYPE,Unemployed,2,1,1,1,0,1,0,0.0,1.0,,0.0,0.0,0.5,0.0,True
+lightgbm,test,NAME_INCOME_TYPE,Unemployed,2,1,1,1,0,1,0,0.0,1.0,,0.0,0.0,0.5,0.0,True
+catboost,test,NAME_INCOME_TYPE,Unemployed,2,1,1,1,0,1,0,0.0,1.0,,0.0,0.0,0.5,0.0,True
+pca_logistic,test,NAME_INCOME_TYPE,Working,9373,908,8465,8465,0,908,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,NAME_INCOME_TYPE,Working,9373,908,8465,8465,0,908,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,NAME_INCOME_TYPE,Working,9373,908,8465,8465,0,908,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,NAME_INCOME_TYPE,Working,9373,908,8465,8465,0,908,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,NAME_INCOME_TYPE,Working,9373,908,8465,8464,1,908,0,0.00011813349084465446,1.0,0.0,0.0,0.0,0.49994093325457767,-0.003383088065327606,False
+xgboost,test,NAME_INCOME_TYPE,Working,9373,908,8465,8465,0,908,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,NAME_INCOME_TYPE,Working,9373,908,8465,8465,0,908,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,NAME_INCOME_TYPE,Working,9373,908,8465,8465,0,908,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,NAME_INCOME_TYPE,Working,9373,908,8465,8465,0,908,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,NAME_EDUCATION_TYPE,Academic degree,10,0,10,10,0,0,0,0.0,,,,,,,True
+decision_tree,test,NAME_EDUCATION_TYPE,Academic degree,10,0,10,10,0,0,0,0.0,,,,,,,True
+random_forest,test,NAME_EDUCATION_TYPE,Academic degree,10,0,10,10,0,0,0,0.0,,,,,,,True
+adaboost,test,NAME_EDUCATION_TYPE,Academic degree,10,0,10,10,0,0,0,0.0,,,,,,,True
+gradient_boosting,test,NAME_EDUCATION_TYPE,Academic degree,10,0,10,10,0,0,0,0.0,,,,,,,True
+xgboost,test,NAME_EDUCATION_TYPE,Academic degree,10,0,10,10,0,0,0,0.0,,,,,,,True
+logistic_reference,test,NAME_EDUCATION_TYPE,Academic degree,10,0,10,10,0,0,0,0.0,,,,,,,True
+lightgbm,test,NAME_EDUCATION_TYPE,Academic degree,10,0,10,10,0,0,0,0.0,,,,,,,True
+catboost,test,NAME_EDUCATION_TYPE,Academic degree,10,0,10,10,0,0,0,0.0,,,,,,,True
+pca_logistic,test,NAME_EDUCATION_TYPE,Higher education,4295,218,4077,4077,0,218,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,NAME_EDUCATION_TYPE,Higher education,4295,218,4077,4077,0,218,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,NAME_EDUCATION_TYPE,Higher education,4295,218,4077,4077,0,218,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,NAME_EDUCATION_TYPE,Higher education,4295,218,4077,4077,0,218,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,NAME_EDUCATION_TYPE,Higher education,4295,218,4077,4077,0,218,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,NAME_EDUCATION_TYPE,Higher education,4295,218,4077,4077,0,218,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,NAME_EDUCATION_TYPE,Higher education,4295,218,4077,4077,0,218,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,NAME_EDUCATION_TYPE,Higher education,4295,218,4077,4077,0,218,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,NAME_EDUCATION_TYPE,Higher education,4295,218,4077,4077,0,218,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,NAME_EDUCATION_TYPE,Incomplete higher,629,58,571,571,0,58,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,NAME_EDUCATION_TYPE,Incomplete higher,629,58,571,571,0,58,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,NAME_EDUCATION_TYPE,Incomplete higher,629,58,571,571,0,58,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,NAME_EDUCATION_TYPE,Incomplete higher,629,58,571,571,0,58,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,NAME_EDUCATION_TYPE,Incomplete higher,629,58,571,571,0,58,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,NAME_EDUCATION_TYPE,Incomplete higher,629,58,571,571,0,58,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,NAME_EDUCATION_TYPE,Incomplete higher,629,58,571,571,0,58,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,NAME_EDUCATION_TYPE,Incomplete higher,629,58,571,571,0,58,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,NAME_EDUCATION_TYPE,Incomplete higher,629,58,571,571,0,58,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,NAME_EDUCATION_TYPE,Lower secondary,229,26,203,203,0,26,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+decision_tree,test,NAME_EDUCATION_TYPE,Lower secondary,229,26,203,203,0,26,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,NAME_EDUCATION_TYPE,Lower secondary,229,26,203,203,0,26,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,NAME_EDUCATION_TYPE,Lower secondary,229,26,203,203,0,26,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,NAME_EDUCATION_TYPE,Lower secondary,229,26,203,203,0,26,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+xgboost,test,NAME_EDUCATION_TYPE,Lower secondary,229,26,203,203,0,26,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,NAME_EDUCATION_TYPE,Lower secondary,229,26,203,203,0,26,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,NAME_EDUCATION_TYPE,Lower secondary,229,26,203,203,0,26,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,NAME_EDUCATION_TYPE,Lower secondary,229,26,203,203,0,26,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+pca_logistic,test,NAME_EDUCATION_TYPE,Secondary / secondary special,12837,1151,11686,11685,1,1151,0,8.557247989046722e-05,1.0,0.0,0.0,0.0,0.49995721376005475,-0.002770064404555508,False
+decision_tree,test,NAME_EDUCATION_TYPE,Secondary / secondary special,12837,1151,11686,11686,0,1151,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+random_forest,test,NAME_EDUCATION_TYPE,Secondary / secondary special,12837,1151,11686,11686,0,1151,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+adaboost,test,NAME_EDUCATION_TYPE,Secondary / secondary special,12837,1151,11686,11686,0,1151,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+gradient_boosting,test,NAME_EDUCATION_TYPE,Secondary / secondary special,12837,1151,11686,11685,1,1151,0,8.557247989046722e-05,1.0,0.0,0.0,0.0,0.49995721376005475,-0.002770064404555508,False
+xgboost,test,NAME_EDUCATION_TYPE,Secondary / secondary special,12837,1151,11686,11686,0,1151,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+logistic_reference,test,NAME_EDUCATION_TYPE,Secondary / secondary special,12837,1151,11686,11686,0,1151,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+lightgbm,test,NAME_EDUCATION_TYPE,Secondary / secondary special,12837,1151,11686,11686,0,1151,0,0.0,1.0,,0.0,0.0,0.5,0.0,False
+catboost,test,NAME_EDUCATION_TYPE,Secondary / secondary special,12837,1151,11686,11686,0,1151,0,0.0,1.0,,0.0,0.0,0.5,0.0,False

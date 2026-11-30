@@ -1,0 +1,123 @@
+column_name,role,earliest_availability,decision,reason
+SK_ID_CURR,identifier,application,drop,Borrower identifier mapped to internal borrower_id; never a model feature.
+TARGET,outcome,post-origination,drop,Outcome label source mapped to internal binary target.
+NAME_CONTRACT_TYPE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+CODE_GENDER,predictor,decision-time,keep,"Applicant demographic recorded at application; retain for benchmark, audit permissibility for deployment."
+FLAG_OWN_CAR,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+FLAG_OWN_REALTY,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+CNT_CHILDREN,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+AMT_INCOME_TOTAL,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+AMT_CREDIT,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+AMT_ANNUITY,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+AMT_GOODS_PRICE,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+NAME_TYPE_SUITE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+NAME_INCOME_TYPE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+NAME_EDUCATION_TYPE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+NAME_FAMILY_STATUS,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+NAME_HOUSING_TYPE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+REGION_POPULATION_RELATIVE,predictor,decision-time,keep,"Application address, locality rating or correspondence flag; possible socioeconomic proxy."
+DAYS_BIRTH,predictor,decision-time,keep,"Applicant demographic recorded at application; retain for benchmark, audit permissibility for deployment."
+DAYS_EMPLOYED,predictor,decision-time,keep,Application-relative lookback; no absolute origination date or performance window used.
+DAYS_REGISTRATION,predictor,decision-time,keep,Application-relative lookback; no absolute origination date or performance window used.
+DAYS_ID_PUBLISH,predictor,decision-time,keep,Application-relative lookback; no absolute origination date or performance window used.
+OWN_CAR_AGE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+FLAG_MOBIL,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+FLAG_EMP_PHONE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+FLAG_WORK_PHONE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+FLAG_CONT_MOBILE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+FLAG_PHONE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+FLAG_EMAIL,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+OCCUPATION_TYPE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+CNT_FAM_MEMBERS,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+REGION_RATING_CLIENT,predictor,decision-time,keep,"Application address, locality rating or correspondence flag; possible socioeconomic proxy."
+REGION_RATING_CLIENT_W_CITY,predictor,decision-time,keep,"Application address, locality rating or correspondence flag; possible socioeconomic proxy."
+WEEKDAY_APPR_PROCESS_START,predictor,decision-time,keep,Recorded process start; available once the application has started.
+HOUR_APPR_PROCESS_START,predictor,decision-time,keep,Recorded process start; available once the application has started.
+REG_REGION_NOT_LIVE_REGION,predictor,decision-time,keep,"Application address, locality rating or correspondence flag; possible socioeconomic proxy."
+REG_REGION_NOT_WORK_REGION,predictor,decision-time,keep,"Application address, locality rating or correspondence flag; possible socioeconomic proxy."
+LIVE_REGION_NOT_WORK_REGION,predictor,decision-time,keep,"Application address, locality rating or correspondence flag; possible socioeconomic proxy."
+REG_CITY_NOT_LIVE_CITY,predictor,decision-time,keep,"Application address, locality rating or correspondence flag; possible socioeconomic proxy."
+REG_CITY_NOT_WORK_CITY,predictor,decision-time,keep,"Application address, locality rating or correspondence flag; possible socioeconomic proxy."
+LIVE_CITY_NOT_WORK_CITY,predictor,decision-time,keep,"Application address, locality rating or correspondence flag; possible socioeconomic proxy."
+ORGANIZATION_TYPE,predictor,decision-time,keep,"Applicant, income, contact, asset or product attribute from the application snapshot; verify collection timestamps in deployment."
+EXT_SOURCE_1,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+EXT_SOURCE_2,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+EXT_SOURCE_3,predictor,snapshot; exact timing unverified,drop,Availability before the lending decision is not established.
+APARTMENTS_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+BASEMENTAREA_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+YEARS_BEGINEXPLUATATION_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+YEARS_BUILD_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+COMMONAREA_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+ELEVATORS_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+ENTRANCES_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+FLOORSMAX_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+FLOORSMIN_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+LANDAREA_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+LIVINGAPARTMENTS_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+LIVINGAREA_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+NONLIVINGAPARTMENTS_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+NONLIVINGAREA_AVG,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+APARTMENTS_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+BASEMENTAREA_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+YEARS_BEGINEXPLUATATION_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+YEARS_BUILD_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+COMMONAREA_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+ELEVATORS_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+ENTRANCES_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+FLOORSMAX_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+FLOORSMIN_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+LANDAREA_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+LIVINGAPARTMENTS_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+LIVINGAREA_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+NONLIVINGAPARTMENTS_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+NONLIVINGAREA_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+APARTMENTS_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+BASEMENTAREA_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+YEARS_BEGINEXPLUATATION_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+YEARS_BUILD_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+COMMONAREA_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+ELEVATORS_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+ENTRANCES_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+FLOORSMAX_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+FLOORSMIN_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+LANDAREA_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+LIVINGAPARTMENTS_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+LIVINGAREA_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+NONLIVINGAPARTMENTS_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+NONLIVINGAREA_MEDI,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+FONDKAPREMONT_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+HOUSETYPE_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+TOTALAREA_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+WALLSMATERIAL_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+EMERGENCYSTATE_MODE,predictor,decision-time,keep,Property/housing stock characteristics in application snapshot; missingness audited.
+OBS_30_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Historical observations/defaults of the applicant's social circle; not the applicant's target. Assumed present in the application snapshot.
+DEF_30_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Historical observations/defaults of the applicant's social circle; not the applicant's target. Assumed present in the application snapshot.
+OBS_60_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Historical observations/defaults of the applicant's social circle; not the applicant's target. Assumed present in the application snapshot.
+DEF_60_CNT_SOCIAL_CIRCLE,predictor,decision-time,keep,Historical observations/defaults of the applicant's social circle; not the applicant's target. Assumed present in the application snapshot.
+DAYS_LAST_PHONE_CHANGE,predictor,decision-time,keep,Application-relative lookback; no absolute origination date or performance window used.
+FLAG_DOCUMENT_2,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_3,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_4,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_5,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_6,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_7,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_8,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_9,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_10,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_11,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_12,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_13,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_14,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_15,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_16,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_17,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_18,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_19,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_20,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+FLAG_DOCUMENT_21,predictor,decision-time,keep,Document supplied in application; omit if scoring before collection.
+AMT_REQ_CREDIT_BUREAU_HOUR,predictor,decision-time,keep,Published pre-application bureau inquiry lookbacks; verify vendor timestamps in deployment.
+AMT_REQ_CREDIT_BUREAU_DAY,predictor,decision-time,keep,Published pre-application bureau inquiry lookbacks; verify vendor timestamps in deployment.
+AMT_REQ_CREDIT_BUREAU_WEEK,predictor,decision-time,keep,Published pre-application bureau inquiry lookbacks; verify vendor timestamps in deployment.
+AMT_REQ_CREDIT_BUREAU_MON,predictor,decision-time,keep,Published pre-application bureau inquiry lookbacks; verify vendor timestamps in deployment.
+AMT_REQ_CREDIT_BUREAU_QRT,predictor,decision-time,keep,Published pre-application bureau inquiry lookbacks; verify vendor timestamps in deployment.
+AMT_REQ_CREDIT_BUREAU_YEAR,predictor,decision-time,keep,Published pre-application bureau inquiry lookbacks; verify vendor timestamps in deployment.

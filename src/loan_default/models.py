@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from typing import Iterable
+import warnings
 
 import numpy as np
 from sklearn.base import BaseEstimator, TransformerMixin
@@ -105,6 +106,20 @@ class AdaptivePCA(BaseEstimator, TransformerMixin):
 
 
 def _build_estimator(model_id: str, config: ModelConfig) -> BaseEstimator:
+    if model_id == "lightgbm":
+        from lightgbm import LGBMClassifier
+
+        return LGBMClassifier(
+            random_state=config.seed, n_jobs=config.threads, deterministic=True,
+            force_col_wise=True, verbosity=-1,
+        )
+    if model_id == "catboost":
+        from catboost import CatBoostClassifier
+
+        return CatBoostClassifier(
+            random_seed=config.seed, thread_count=config.threads,
+            verbose=False, allow_writing_files=False,
+        )
     if model_id in ("pca_logistic", "logistic_reference"):
         return LogisticRegression(
             max_iter=config.logistic_max_iter,
@@ -234,7 +249,18 @@ def describe_model_settings(config: ModelConfig) -> dict:
 
 def positive_scores(pipeline: Pipeline, X) -> np.ndarray:
     """Compute positive-class probabilities and enforce finite [0, 1] bounds."""
-    scores = np.asarray(pipeline.predict_proba(X)[:, 1], dtype=np.float64)
+    classes = np.asarray(pipeline.classes_)
+    positive = np.flatnonzero(classes == 1)
+    if positive.size != 1 or classes.size != 2:
+        raise ValueError("Probability scoring requires a binary classifier with positive label 1")
+    # LightGBM creates default feature labels even when its input is an array.
+    # The preceding ColumnTransformer supplies the same ordered array at fit and score.
+    estimator = pipeline[-1] if isinstance(pipeline, Pipeline) else pipeline
+    with warnings.catch_warnings():
+        if type(estimator).__module__ == "lightgbm.sklearn":
+            warnings.filterwarnings("ignore", message="X does not have valid feature names, but LGBMClassifier was fitted with feature names",
+                                    category=UserWarning)
+        scores = np.asarray(pipeline.predict_proba(X)[:, positive[0]], dtype=np.float64)
     if not np.all(np.isfinite(scores)) or np.any(scores < 0.0) or np.any(scores > 1.0):
         raise ValueError("Predicted scores must be finite and within [0, 1]")
     return scores

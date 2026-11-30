@@ -1,0 +1,46 @@
+|--- DAYS_EMPLOYED <= -1382.50
+|   |--- DAYS_BIRTH <= -12914.50
+|   |   |--- CODE_GENDER_M <= 0.50
+|   |   |   |--- REGION_RATING_CLIENT_W_CITY <= 2.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |   |   |--- REGION_RATING_CLIENT_W_CITY >  2.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |   |--- CODE_GENDER_M >  0.50
+|   |   |   |--- NAME_FAMILY_STATUS_Married <= 0.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |   |   |--- NAME_FAMILY_STATUS_Married >  0.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |--- DAYS_BIRTH >  -12914.50
+|   |   |--- NAME_EDUCATION_TYPE_Higher education <= 0.50
+|   |   |   |--- DAYS_LAST_PHONE_CHANGE <= -1464.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |   |   |--- DAYS_LAST_PHONE_CHANGE >  -1464.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |   |--- NAME_EDUCATION_TYPE_Higher education >  0.50
+|   |   |   |--- LIVINGAPARTMENTS_AVG <= 0.01
+|   |   |   |   |--- class: 0
+|   |   |   |--- LIVINGAPARTMENTS_AVG >  0.01
+|   |   |   |   |--- truncated branch of depth 3
+|--- DAYS_EMPLOYED >  -1382.50
+|   |--- NAME_EDUCATION_TYPE_Higher education <= 0.50
+|   |   |--- DAYS_LAST_PHONE_CHANGE <= -748.50
+|   |   |   |--- CODE_GENDER_F <= 0.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |   |   |--- CODE_GENDER_F >  0.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |   |--- DAYS_LAST_PHONE_CHANGE >  -748.50
+|   |   |   |--- REGION_RATING_CLIENT_W_CITY <= 2.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |   |   |--- REGION_RATING_CLIENT_W_CITY >  2.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |--- NAME_EDUCATION_TYPE_Higher education >  0.50
+|   |   |--- REGION_RATING_CLIENT_W_CITY <= 1.50
+|   |   |   |--- DAYS_ID_PUBLISH <= -2243.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |   |   |--- DAYS_ID_PUBLISH >  -2243.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |   |--- REGION_RATING_CLIENT_W_CITY >  1.50
+|   |   |   |--- DEF_60_CNT_SOCIAL_CIRCLE <= 0.50
+|   |   |   |   |--- truncated branch of depth 3
+|   |   |   |--- DEF_60_CNT_SOCIAL_CIRCLE >  0.50
+|   |   |   |   |--- truncated branch of depth 3

@@ -6,7 +6,7 @@ from pathlib import Path
 from loan_default.analysis.efficiency import efficiency_plot
 from loan_default.analysis.errors import slice_metrics
 from loan_default.analysis.visualization import score_plots
-from loan_default.config import METRICS_FILE, MODELS
+from loan_default.config import AUDIT_MODELS, METRICS_FILE, MODELS
 from loan_default.utils import read_rows, write_csv
 
 PREDICTION_FIELDS = {
@@ -35,9 +35,10 @@ def load_predictions(path, split):
             raise ValueError(f"{model}: duplicate borrower within {split}")
         records[borrower] = actual, score, threshold, predicted
 
-    if groups.keys() != set(MODELS):
-        missing = sorted(set(MODELS) - groups.keys())
-        extra = sorted(groups.keys() - set(MODELS))
+    expected = AUDIT_MODELS if set(groups).intersection(set(AUDIT_MODELS) - set(MODELS)) else MODELS
+    if groups.keys() != set(expected):
+        missing = sorted(set(expected) - groups.keys())
+        extra = sorted(groups.keys() - set(expected))
         raise ValueError(f"{split}: model coverage mismatch (missing {missing}; extra {extra})")
     reference = groups[MODELS[0]]
     if {record[0] for record in reference.values()} != {0, 1}:
@@ -49,7 +50,9 @@ def load_predictions(path, split):
             raise ValueError(f"{model}: borrower IDs or actual labels differ across models")
         if len({record[2] for record in records.values()}) != 1:
             raise ValueError(f"{model}: threshold varies within the split")
-    return groups
+    if len({next(iter(records.values()))[2] for records in groups.values()}) != 1:
+        raise ValueError("Models must use the same benchmark threshold")
+    return {model: groups[model] for model in expected}
 
 
 def main():

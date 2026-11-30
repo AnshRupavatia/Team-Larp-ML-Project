@@ -32,6 +32,9 @@ def compute_missingness_table(
             "missing_overall": float(train_df[col].isna().mean()),
             "missing_non_adverse": float(neg[col].isna().mean()) if len(neg) else 0.0,
             "missing_adverse": float(pos[col].isna().mean()) if len(pos) else 0.0,
+            "missing_count": int(train_df[col].isna().sum()),
+            "missing_non_adverse_count": int(neg[col].isna().sum()),
+            "missing_adverse_count": int(pos[col].isna().sum()),
         })
     return pd.DataFrame(rows).sort_values("missing_overall", ascending=False).reset_index(drop=True)
 

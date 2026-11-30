@@ -40,11 +40,11 @@ def _measure_warm_inference_ms(pipeline, X: pd.DataFrame, repeats: int) -> float
     if len(X) == 0:
         raise ValueError("Validation data must be non-empty for inference timing")
     # Warm up once before timing repeated predictions on identical rows.
-    _ = pipeline.predict_proba(X)
+    positive_scores(pipeline, X)
     timings_sec = []
     for _ in range(max(1, repeats)):
         start = time.perf_counter()
-        _ = pipeline.predict_proba(X)
+        positive_scores(pipeline, X)
         timings_sec.append(time.perf_counter() - start)
     median_sec = max(float(median(timings_sec)), 1e-9)
     return float(median_sec * 1000.0 * (1000.0 / len(X)))
@@ -61,12 +61,14 @@ def train_and_export(
     inference_repeats: int = 5,
     demo_model_id: str = "random_forest",
     split_metadata: dict | None = None,
+    prepared_pipelines: dict | None = None,
 ) -> dict:
     """Fit all benchmark pipelines on training rows only and export evaluation/UI artifacts."""
     cfg = config or ModelConfig()
     if cfg.threads < 1:
         raise ValueError("threads must be >= 1")
-    if demo_model_id not in MODEL_IDS:
+    model_ids = tuple(prepared_pipelines) if prepared_pipelines is not None else MODEL_IDS
+    if demo_model_id not in model_ids:
         raise ValueError(f"Unknown demo_model_id: {demo_model_id}")
     if not feature_cols or len(feature_cols) != len(set(feature_cols)) or INTERNAL_RESERVED_COLS.intersection(feature_cols):
         raise ValueError("Feature columns must be unique and exclude IDs, split and outcome fields")
@@ -95,11 +97,11 @@ def train_and_export(
     val_ids = val_df["borrower_id"].astype(str).str.strip().tolist()
 
     num_cols, cat_cols = infer_feature_types(X_train, feature_cols)
-    ind_cols = select_missing_indicator_cols(
-        X_train,
-        num_cols,
-        min_missing_rate=min_indicator_rate,
-    )
+    if prepared_pipelines is None:
+        ind_cols = select_missing_indicator_cols(X_train, num_cols, min_missing_rate=min_indicator_rate)
+    else:
+        # Audited imputers discover missingness at fit. Describe only indicators the full fit creates.
+        ind_cols = [name for name in num_cols if X_train[name].isna().any()]
 
     output_dir.mkdir(parents=True, exist_ok=True)
     models_dir = output_dir / MODELS_SUBDIR
@@ -114,7 +116,7 @@ def train_and_export(
     )
     save_input_schema(schema, output_dir / INPUT_SCHEMA_FILE)
 
-    pipelines = build_all_pipelines(
+    pipelines = prepared_pipelines if prepared_pipelines is not None else build_all_pipelines(
         numeric_cols=num_cols,
         categorical_cols=cat_cols,
         indicator_cols=ind_cols,
@@ -127,8 +129,10 @@ def train_and_export(
     pca_report: dict | None = None
     demo_reload_diff: float | None = None
 
-    for model_id in MODEL_IDS:
+    for model_id in model_ids:
         pipeline = pipelines[model_id]
+        if prepared_pipelines is not None:
+            print(f"Fitting full training split: {model_id}", flush=True)
         fit_start = time.perf_counter()
         with threadpool_limits(limits=cfg.threads):
             pipeline.fit(X_train, y_train)
@@ -193,6 +197,7 @@ def train_and_export(
 
     metadata = {
         "seed": cfg.seed,
+        "model_ids": list(model_ids),
         "threads": cfg.threads,
         "machine": machine_label,
         "threshold": float(threshold),
@@ -200,7 +205,7 @@ def train_and_export(
         "demo_model_id": demo_model_id,
         "demo_reload_max_abs_diff": demo_reload_diff,
         "feature_count": len(feature_cols),
-        "min_indicator_rate": float(min_indicator_rate),
+        "min_indicator_rate": float(min_indicator_rate) if prepared_pipelines is None else None,
         "feature_cols": feature_cols,
         "numeric_cols": num_cols,
         "categorical_cols": cat_cols,

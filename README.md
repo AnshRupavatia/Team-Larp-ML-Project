@@ -1,14 +1,16 @@
 # Topic 5 — Predicting Loan Defaults
 
-Team Larp benchmarks supervised models on Home Credit loan applications and serves the fitted pipelines through Streamlit.
+Team Larp benchmarks nine supervised pipelines on 120,000 Home Credit loan applications and serves the fitted pipelines through Streamlit.
+
+[Final report (PDF)](docs/report/REPORT.pdf) · [Rubric checklist](COMPLIANCE_MATRIX.md) · [Demo and viva](VIVA_PREP.md#live-demonstration)
 
 ## Problem statement
 
-Rank applications by the risk of payment difficulty while using only the selected application features. Compare the prescribed classifiers and PCA benchmark on the same split, then examine visualization, efficiency, and errors. Read the [topic brief](docs/rubric/Topic5_Loan_Default_Prediction.pdf) and [marking scheme](docs/rubric/ML_project.pdf).
+Rank applications by payment-difficulty risk using the application snapshot. The declared analyses are B (visualization), C (efficiency) and E (errors). The benchmark adds an illustrative lending-cost study, calibration, XGBoost TreeSHAP and income-band error diagnostics. [Topic brief](docs/rubric/Topic5_Loan_Default_Prediction.pdf) · [Marking scheme](docs/rubric/ML_project.pdf)
 
 ## Dataset
 
-Use Home Credit's `application_train.csv` under the competition terms. Put the unmodified file in `data/raw/`. See the [data guide](data/README_DATA.md) for the source, download instructions, checksum, sample size, feature exclusions, and split counts.
+Sign in to Kaggle, accept the competition rules and place the unmodified `application_train.csv` at `data/raw/application_train.csv`. The expected file has 307,511 rows and 122 columns. The TA approved unique application records for this project. The application key cannot identify repeat applicants. [Dataset download](https://www.kaggle.com/competitions/home-credit-default-risk/data) · [Data guide](data/README_DATA.md)
 
 ## Project structure
 
@@ -16,11 +18,13 @@ Use Home Credit's `application_train.csv` under the competition terms. Put the u
 app/                         Streamlit entry point and assets
 archive/                     Historical plans and local archived outputs
 data/                        Source guide, raw data, and generated splits
-docs/                        Rubric, viva guide, runbook, and report placeholders
-models/                      Local fitted pipelines and model inventory
+docs/report/                 Report in Markdown, Word and PDF, plus the risk memo
+docs/rubric/                 Original course PDFs
+models/audited/              Generated nine-pipeline bundle (local, gitignored)
 notebooks/                   Reserved for notebooks; current workflow uses CLIs
-results/                     Preserved analysis, plots, tables, and metrics
-scripts/                     PowerShell launcher and thin Python wrappers
+results/audited/             Final aggregate evidence, figures and UI screenshots
+results/                     Earlier seven-model course evidence
+scripts/                     App launch, browser QA and report export
 src/loan_default/            Installable benchmark package
 tests/                       Existing suite, synthetic fixture, and layout checks
 ```
@@ -41,32 +45,55 @@ $py = ".venv/Scripts/python.exe"
 
 On Linux or macOS, use `.venv/bin/python` and the corresponding shell syntax. The installed package is imported as `loan_default`.
 
-## How to reproduce
+## Reproduce the final run
 
-Run `make setup`, then `make data`, `make train`, and `make evaluate` in that order. The [runbook](docs/REPRODUCTION.md) gives the equivalent commands without Make and the synthetic smoke workflow. There were no notebooks in the original repository. The current workflow uses the Python CLIs.
+From the repository root and with the real CSV in place, run these in order. Training creates the stratified splits, tunes the models on training folds and builds the frozen bundle. Evaluation freezes the ranking choice, policies and calibration on validation before scoring the holdout.
+
+```powershell
+& $py -m loan_default.audit_train
+& $py -m loan_default.audit_evaluate
+```
+
+The existing Make targets and [legacy runbook](docs/REPRODUCTION.md) reproduce the earlier seven-model benchmark. The installable source implements both paths.
 
 ## Run the UI
 
-Put the frozen run under `models/primary/` as described in the [models guide](models/README.md), then run from the repository root:
+After training and evaluating the audited bundle, start Streamlit from the repository root.
 
 ```powershell
-.venv/Scripts/python.exe -m streamlit run app/app.py
+& $py scripts/run_app.py --run models/audited
 ```
 
-Use the local URL printed by Streamlit. The [PowerShell launcher](scripts/run_demo.ps1) checks the run files first. To choose a different run, pass `-RunDir` to it or set `LOAN_ARTIFACTS` before starting Streamlit. Use the [demo walkthrough](docs/demo_viva.md) to rehearse.
+Open the local URL printed by Streamlit. Choose a model and score the example or edit its fields. Adjust the flag cutoff and cost ratio. Enable comparison and explanation before scoring to see all model scores for the first row and the selected model’s local explanation. Download the example CSV for batch inputs and open the test chart panel for ROC and confusion matrices. [Viva walkthrough](VIVA_PREP.md#live-demonstration)
 
 ## Results summary
 
-Reserved for the final report pass. The existing [benchmark and analysis](results/results.md), [test metrics](results/metrics/test_metrics.csv), and [cost memo](results/risk_memo.md) are preserved.
+Logistic regression was selected by validation ROC AUC (0.6683). LightGBM led held-out ROC AUC (0.6807) and average precision (0.1642) against an 0.0807 adverse rate. A shared 0.50 cutoff caught zero adverse cases. The logistic cutoff of 0.0961, frozen on validation under the 10:1 cost assumption, caught 779 of 1,453 adverse test cases and reduced simulated cost from 807.22 to 627.67 units per thousand applications. [Final metrics](results/audited/tables/test_metrics.csv) · [Policy evidence](results/audited/tables/policies.csv)
+
+## Report and verification
+
+- [PDF](docs/report/REPORT.pdf) · [Word](docs/report/REPORT.docx) · [Markdown](docs/report/REPORT.md)
+- [Rubric compliance](COMPLIANCE_MATRIX.md) · [Audit log](AUDIT_LOG.md) · [Risk memo](docs/report/HEAD_OF_RISK.md) · [Viva prep](VIVA_PREP.md)
+
+To refresh the screenshots and report exports, install the optional report tools into your active environment. Use the installed Chrome path shown below or install Playwright Chromium and omit `--browser`.
+
+```powershell
+& $py -m pip install -r requirements-report.txt
+$browser = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+& $py -m scripts.check_audited_ui --browser $browser
+& $py -m scripts.export_report docs/report/REPORT.md --browser $browser
+```
 
 ## Team members
 
-| Member | Roll number |
+| Member | Contributions documented in Git |
 | --- | --- |
-| Utkarsh Rastogi | NEEDS_INPUT |
-| Vraj Vashi | NEEDS_INPUT |
-| Ansh Rupavatia | NEEDS_INPUT |
-| Kabir Ahuja | NEEDS_INPUT |
+| Utkarsh Rastogi | Cohort preparation, source audit, preprocessing and EDA |
+| Vraj Vashi | Benchmark pipelines, training CLI, frozen scoring and PCA evidence |
+| Ansh Rupavatia | Benchmark evaluation, cost policy, UI integration and final audit |
+| Kabir Ahuja | Streamlit demo launcher and timing-sensitive feature review |
+
+See the [report contribution table](docs/report/REPORT.md#appendix-b--rubric-mapping-and-reproduction) for commit references.
 
 ## License
 

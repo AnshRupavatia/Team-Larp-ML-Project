@@ -6,19 +6,18 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from loan_default.config import MODELS
 from loan_default.utils import read_rows, write_csv
 
 
 def efficiency_plot(path, metrics, output):
     fields = {"model_id", "fit_seconds", "inference_ms_per_1000", "model_size_mib", "machine", "threads"}
     rows = list(read_rows(path, fields))
-    if len(rows) != len(MODELS) or {row["model_id"] for _, row in rows} != set(MODELS):
+    aucs = {row["model_id"]: row["roc_auc"] for row in metrics}
+    if len(rows) != len(aucs) or {row["model_id"] for _, row in rows} != set(aucs):
         raise ValueError("Efficiency export needs one record per model")
     settings = {(row["machine"].strip(), int(row["threads"])) for _, row in rows}
     if len(settings) != 1 or any(not machine or threads < 1 for machine, threads in settings):
         raise ValueError("Efficiency measurements must share the same machine and thread budget")
-    aucs = {row["model_id"]: row["roc_auc"] for row in metrics}
     fig, ax = plt.subplots()
     results = []
     for _, row in rows:

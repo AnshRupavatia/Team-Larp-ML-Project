@@ -1,0 +1,50 @@
+{
+  "profile_name": "home_credit",
+  "raw_rows": 307511,
+  "raw_columns": 122,
+  "excluded_missing_borrower_id": 0,
+  "excluded_repeated_borrowers": 0,
+  "excluded_unresolved_outcome": 0,
+  "eligible_distinct_borrowers": 307511,
+  "eligible_prevalence": 0.08072881945686496,
+  "retained_borrowers": 120000,
+  "retained_prevalence": 0.080725,
+  "sampled": true,
+  "sample_seed": 42,
+  "retained_feature_count": 114,
+  "split_counts": {
+    "train": 84000,
+    "validation": 18000,
+    "test": 18000
+  },
+  "split_prevalence": {
+    "train": 0.08072619047619048,
+    "validation": 0.08072222222222222,
+    "test": 0.08072222222222222
+  },
+  "raw_sha256": "52e96b895b1112e1c853f670e58372719c8441c5ed1c57ac2f7fad559d784f5f",
+  "numeric_features": 98,
+  "categorical_features": 16,
+  "raw_predictors": 120,
+  "selected_model": "logistic_reference",
+  "pca": {
+    "input_features": 265,
+    "n_components": 69,
+    "cumulative_explained_variance": 0.9509681349604777,
+    "used_incremental_pca": false
+  },
+  "seed": 42,
+  "threads": 2,
+  "segment_boundaries": {
+    "income_band": [
+      117000.0,
+      180000.0
+    ],
+    "employment_years_band": [
+      2.7980835044490076,
+      7.069130732375085
+    ]
+  },
+  "benchmark_threshold": 0.5,
+  "serialization_max_abs_diff": 8.326672684688674e-17
+}

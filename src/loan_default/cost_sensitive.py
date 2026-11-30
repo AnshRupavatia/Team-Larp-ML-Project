@@ -7,7 +7,7 @@ from pathlib import Path
 
 from sklearn.metrics import roc_auc_score
 
-from loan_default.config import DEFAULT_THRESHOLD, MODELS
+from loan_default.config import DEFAULT_THRESHOLD
 from loan_default.evaluate import load_predictions, write_csv
 
 RATIOS = (5, 10, 20)
@@ -34,7 +34,7 @@ def fit_policies(groups):
         actual, score, *_ = zip(*groups[model].values())
         return roc_auc_score(actual, score)
 
-    model = max(MODELS, key=auc)
+    model = max(groups, key=auc)
     records = list(groups[model].values())
     return {
         "model_id": model,

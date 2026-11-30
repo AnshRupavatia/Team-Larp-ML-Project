@@ -2,6 +2,10 @@
 
 Fitted files are local and ignored by Git. Keep one run together so the input schema, fitted preprocessing and model, metadata, and benchmark table match.
 
+The final report uses `models/audited/`. Generate it with the [audited training and evaluation commands](../README.md#reproduce-the-final-run), then pass that directory to the [app launcher](../README.md#run-the-ui). Its nine pipelines include the seven below plus `lightgbm` and `catboost`. It also contains the frozen validation policies, cost grid, test metrics, and plots displayed in the UI.
+
+The earlier benchmark uses the following bundle.
+
 ```text
 models/primary/
 ├── input_schema.json

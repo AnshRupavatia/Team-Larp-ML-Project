@@ -252,7 +252,7 @@ def select_model_features(
                 "role": "predictor",
                 "earliest_availability": "application",
                 "decision": "drop",
-                "reason": "100% missing in retained cohort.",
+                "reason": "100% missing in the training split.",
             })
         else:
             feature_cols.append(col)
@@ -337,13 +337,16 @@ def load_and_prepare(
         seed=seed,
         min_borrowers=min_borrowers,
     )
-    feature_cols, decisions = select_model_features(cohort_df, profile=profile)
+    # Preserve adverse prevalence in the bounded real-data sample. Split before
+    # making any data-dependent feature decisions, including all-missing checks.
+    splits = split_cohort(cohort_df, seed=seed)
+    feature_cols, decisions = select_model_features(splits["train"], profile=profile)
     if len(feature_cols) < min_features:
         raise ValueError(
             f"Retained predictor count ({len(feature_cols)}) below required minimum ({min_features})"
         )
     kept_cols = ["borrower_id", "target", *feature_cols]
-    splits = split_cohort(cohort_df[kept_cols], seed=seed)
+    splits = {name: part[[*kept_cols, "split"]].copy() for name, part in splits.items()}
 
     audit.retained_feature_count = len(feature_cols)
     audit.split_counts = {name: len(part) for name, part in splits.items()}

@@ -9,7 +9,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from loan_default.config import DEFAULT_MODEL_DIR, DEFAULT_THRESHOLD, INTERNAL_RESERVED_COLS
+from loan_default.config import AUDIT_MODELS, DEFAULT_MODEL_DIR, DEFAULT_THRESHOLD, INTERNAL_RESERVED_COLS
 from loan_default.evaluate import MODELS, write_csv
 from loan_default.models import positive_scores
 
@@ -34,8 +34,11 @@ def score_saved_models(
     split_name: str,
     threshold: float = DEFAULT_THRESHOLD,
     feature_cols: list[str] | None = None,
+    model_ids: tuple = MODELS,
 ) -> list[dict]:
-    """Load all seven frozen .joblib pipelines and export aligned predictions."""
+    """Load the frozen model suite and export aligned predictions."""
+    if model_ids not in (MODELS, AUDIT_MODELS):
+        raise ValueError("Run metadata must specify a supported complete model suite")
     if split_df.empty:
         raise ValueError(f"{split_name} split is empty")
     if not 0.0 <= threshold <= 1.0:
@@ -69,7 +72,7 @@ def score_saved_models(
     X = split_df[cols].copy()
 
     rows: list[dict] = []
-    for model_id in MODELS:
+    for model_id in model_ids:
         model_path = models_dir / f"{model_id}.joblib"
         if not model_path.exists():
             raise FileNotFoundError(f"Missing frozen model artifact: {model_path}")
@@ -104,10 +107,12 @@ def main() -> None:
     args = parser.parse_args()
 
     feature_cols = None
+    model_ids = MODELS
     threshold = args.threshold if args.threshold is not None else DEFAULT_THRESHOLD
     if args.metadata is not None:
         meta = json.loads(args.metadata.read_text(encoding="utf-8"))
         feature_cols = meta["feature_cols"]
+        model_ids = tuple(meta.get("model_ids", MODELS))
         threshold = float(meta["threshold"])
         if args.threshold is not None and args.threshold != threshold:
             parser.error("--threshold must match the frozen run metadata")
@@ -123,6 +128,7 @@ def main() -> None:
         split_name=args.split,
         threshold=threshold,
         feature_cols=feature_cols,
+        model_ids=model_ids,
     )
 
 

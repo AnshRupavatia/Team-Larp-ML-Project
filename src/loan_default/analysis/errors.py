@@ -1,6 +1,6 @@
 """Shared confusion counts and group error analysis."""
 
-from sklearn.metrics import confusion_matrix
+from sklearn.metrics import confusion_matrix, matthews_corrcoef
 
 from loan_default.config import MODELS
 from loan_default.utils import read_rows
@@ -18,6 +18,8 @@ def error_metrics(actual, predicted):
         "false_positive_rate": ratio(fp, fp + tn), "false_negative_rate": ratio(fn, fn + tp),
         "precision": ratio(tp, tp + fp), "recall": ratio(tp, tp + fn),
         "f1": ratio(2 * tp, 2 * tp + fp + fn),
+        "balanced_accuracy": (tp / (tp + fn) + tn / (tn + fp)) / 2 if (tp + fn) and (tn + fp) else None,
+        "mcc": matthews_corrcoef(actual, predicted) if (tp + fn) and (tn + fp) else None,
     }
 
 
@@ -43,7 +45,7 @@ def slice_metrics(path, groups, split):
             raise ValueError(f"{name}: slice assignments must cover all borrowers in {split}")
         for value in sorted(set(assignments.values())):
             keys = [key for key, assigned in assignments.items() if value == assigned]
-            for model in MODELS:
+            for model in groups:
                 actual, _, _, predicted = zip(*(groups[model][key] for key in keys))
                 result = error_metrics(actual, predicted)
                 rows.append({

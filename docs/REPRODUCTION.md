@@ -1,6 +1,6 @@
-# Reproduction runbook
+# Earlier benchmark reproduction runbook
 
-The root [README](../README.md) covers environment setup. The current published run uses the audited Home Credit profile. Its raw dataset is placed at `data/raw/application_train.csv`. Data downloads and model binaries remain local. [Data guide](../data/README_DATA.md) · [Model inventory](../models/README.md)
+This runbook reproduces the earlier seven-model Home Credit run and the synthetic smoke workflow. The final nine-model run has separate [training and evaluation commands](../README.md#reproduce-the-final-run). Both use the labeled raw file at `data/raw/application_train.csv`. Data downloads and model binaries remain local. [Data guide](../data/README_DATA.md) · [Model inventory](../models/README.md)
 
 ## Full local reproduction
 
