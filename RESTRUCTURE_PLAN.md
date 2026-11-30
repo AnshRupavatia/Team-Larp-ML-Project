@@ -81,3 +81,13 @@ Here is the complete tracked inventory from the snapshot, including files that s
 1. Complete and CRC-check the external backup, then apply the tracked moves with `git mv`.
 2. Move reusable code into the editable package and centralize path and shared constants. Adjust imports, test entry points, the launcher, and documentation links. Preserve learned models and aggregate results byte for byte.
 3. Add the requested support files and empty folders. Use a fresh environment to test editable install, the synthetic test suite, saved-model scoring and the real app. Compare the tracked result files and original held-out predictions.
+
+## Verification and release notes
+
+- The external ZIP passed CRC verification for 22,237 files. The adjacent local inventory contains 21,962 non-Git file entries. The ZIP and inventory stay on the original machine.
+- A fresh Python 3.12 environment installed the original pinned requirements and the editable package. `pip check` passed and the verified runtime pins matched `requirements.txt`, so the dependency file did not change.
+- `pytest -q`: 22 passed and 4 subtests passed. The CLI data, train, and evaluation workflow passed on the existing synthetic fixture. No notebooks were present to run. GNU Make was not available on the verification machine, so the equivalent commands were run directly.
+- The relocated Streamlit entry point started and Gradient Boosting scored a generated example. An original PCA model also deserialized outside the repo using the installed compatibility alias.
+- Replaying the raw input reproduced byte-identical train, validation, test, manifest and audit exports. Frozen model hashes matched. Replaying 126,000 held-out scores matched all threshold flags and confusion counts. The largest per-row difference was approximately 5.55e-17 for Random Forest. Published test ROC AUC and AP matched exactly.
+- All 17 published figure and aggregate result blobs matched the snapshot. Document links resolve. No reachable Git blob exceeded 50 MB, and the scanned text showed no candidate secret or personal path.
+- `archive/` contains the former implementation plan, completed-task checklist, and superseded evaluation requirements. The ignored `archive/local/` contains the original dataset delivery ZIP. `docs/report/` is still reserved for the later report pass.

@@ -1,5 +1,7 @@
 # Submission checklist
 
+> Historical document. Use the [current runbook](../docs/REPRODUCTION.md) for executable paths.
+
 **Saturday, 28 November 2026 · Internal submission target: 17:00 IST.** Confirm the official cutoff in the course portal.
 
 ## Completed and verified
@@ -8,11 +10,11 @@
 - Streamlit demo verified with the saved XGBoost model. All 18 tests passed.
 - [Kabir's launcher PR #6](https://github.com/AnshRupavatia/Team-Larp-ML-Project/pull/6) is included on `main` through [PR #8](https://github.com/AnshRupavatia/Team-Larp-ML-Project/pull/8). PR #5 was closed after the integration took a different PR route.
 - [x] **Ansh — Verify the release on `main`.** Current release `8653df0` includes the 114-feature benchmark, README, reports, figures, and launcher. All 20 tests passed.
-- [x] **Utkarsh and Kabir — Dataset eligibility recorded.** The [data audit](reports/data_audit.md) records Kabir's report of professor approval. The original approval wording and date were not supplied. The analysis unit remains the loan application.
+- [x] **Utkarsh and Kabir — Dataset eligibility recorded.** The [data audit](../data/README_DATA.md) records Kabir's report of professor approval. The original approval wording and date were not supplied. The analysis unit remains the loan application.
 
 ## Remaining tasks
 
-- [ ] **All four — Rehearse the demo and viva.** Use the [rehearsal guide](reports/demo_viva.md). Kabir verifies upload, scoring, and download on the presentation machine. Each member prepares to explain the full project.
+- [ ] **All four — Rehearse the demo and viva.** Use the [rehearsal guide](../docs/demo_viva.md). Kabir verifies upload, scoring, and download on the presentation machine. Each member prepares to explain the full project.
 - [ ] **Kabir submits, Ansh verifies.** Check the official cutoff and required files, submit the repository link and any required attachments, and save the receipt.
 
 ## Ansh's viva notes

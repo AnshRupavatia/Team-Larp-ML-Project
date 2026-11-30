@@ -1,4 +1,6 @@
-﻿# Loan default prediction implementation plan
+# Loan default prediction implementation plan
+
+> Historical document. Use the [current runbook](../docs/REPRODUCTION.md) for executable paths.
 
 **Team** — Utkarsh Rastogi, Vraj Vashi, Ansh Rupavatia, and Kabir Ahuja. Add GitHub handles at kickoff.  
 **Project window** — Wednesday 25 to Saturday 28 November 2026, IST.  
@@ -16,7 +18,7 @@
 | Topic 5, p. 1. Data and methodology | Required | Real lender or regulator dataset, ≥100,000 distinct borrowers, ≥50 source features, one row per borrower, justified sampling, missingness and leakage audit. | Utkarsh Rastogi, independently checked by Ansh Rupavatia |
 | Topic 5, p. 1. Cost-sensitive lending | Optional | Compare approval policies across cost assumptions and write a short memo to the Head of Risk. Section 5 defines the scope and timing. | Ansh Rupavatia and Kabir Ahuja |
 
-The five graded rows sum to **20 marks**. The PDFs welcome meaningful extensions without specifying bonus marks beyond 20. Reserve time for the cost exercise while protecting the core submission. [Marking scheme](ML%20project.pdf) · [Topic 5 brief](Topic5_Loan_Default_Prediction.pdf)
+The five graded rows sum to **20 marks**. The PDFs welcome meaningful extensions without specifying bonus marks beyond 20. Reserve time for the cost exercise while protecting the core submission. [Marking scheme](../docs/rubric/ML_project.pdf) · [Topic 5 brief](../docs/rubric/Topic5_Loan_Default_Prediction.pdf)
 
 ## 2. Dataset acceptance and leakage checks
 

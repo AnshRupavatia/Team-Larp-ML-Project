@@ -7,8 +7,8 @@ This analysis compares hypothetical lending policies on historical outcomes. In 
 Gradient Boosting had the highest validation ROC AUC (0.6701) in the 114-feature benchmark. The thresholds for the three ratios were selected on validation and frozen before the held-out run.
 
 ```powershell
-& $py -m src.cost_policy fit "$run/predictions.csv" --output "$run/cost_rules.json"
-& $py -m src.cost_policy compare "$run/test_predictions.csv" --rules "$run/cost_rules.json" --output "$run/test_policy_costs.csv"
+& $py -m loan_default.cost_sensitive fit "$run/predictions.csv" --output "$run/cost_rules.json"
+& $py -m loan_default.cost_sensitive compare "$run/test_predictions.csv" --rules "$run/cost_rules.json" --output "$run/test_policy_costs.csv"
 ```
 
 | Miss cost : false decline cost | Frozen threshold | Approval rate | Missed adverse | False declines | Cost / 1,000 | At 0.50 | Approve all |
@@ -19,4 +19,4 @@ Gradient Boosting had the highest validation ROC AUC (0.6701) in the 114-feature
 
 Higher assumed costs for missed cases led to lower thresholds, which caught more adverse cases and also declined more non-adverse ones. Under the 10:1 assumption, a threshold of roughly 0.078 reduced simulated test cost from 807.4 to 640.1 units per 1,000, a reduction of about 21%. Consider that setting for further validation and review the impact of 6,331 false declines. These results use the dataset's payment-difficulty proxy and illustrative costs.
 
-[Full held-out policy comparison](figures/evaluation/test_policy_costs.csv)
+[Full held-out policy comparison](tables/test_policy_costs.csv)
