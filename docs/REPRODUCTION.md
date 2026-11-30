@@ -47,4 +47,4 @@ The launcher validates the full run and starts `app/app.py`. Pass `-RunDir` for 
 
 ## Archived outputs
 
-The original ignored runs remain available under `artifacts/` on the original machine. The new home for local fitted runs is `models/`. `make clean` archives only default reproduction outputs under the ignored `archive/local/` directory. Use [the presentation walkthrough](demo_viva.md) for the demo order.
+Local fitted runs are stored under `models/`. `make clean` archives default reproduction outputs under the ignored `archive/local/` directory. [Streamlit launch instructions](../README.md#run-the-ui)

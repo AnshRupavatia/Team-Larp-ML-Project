@@ -318,7 +318,7 @@ The fitted tree’s root partition uses `DAYS_EMPLOYED ≤ −1382.50` for the i
 | Benchmarking (5) | Sections 5–6, Tables 3–5, Appendix A |
 | Three declared analyses (6) | Sections 7–10 (B), 11 (C), 12–13 (E) |
 | Additional development and UI (2) | Sections 16–17, Figures 19–23 |
-| Viva (5) | Companion preparation and contribution template |
+| Team contribution evidence | Table B2 and referenced Git commits |
 | Topic 5 optional extension | Sections 14–15, Appendix C |
 
 Use Python 3.12 with the exact repository runtime requirements. From the repository root, with the Home Credit file in `data/raw/application_train.csv`, execute:
@@ -332,16 +332,16 @@ python -m loan_default.audit_evaluate
 python scripts/run_app.py --run models/audited
 ```
 
-[Full compliance matrix](../../COMPLIANCE_MATRIX.md) · [Audit log](../../AUDIT_LOG.md) · [Viva preparation](../../VIVA_PREP.md) · [Reproduction and browser check](../../README.md)
+[Course rubric evidence](../../COMPLIANCE_MATRIX.md) · [Reproduction and browser check](../../README.md)
 
 **Table B2. Contributions documented in Git**
 
 | Team member | Roll number | Relevant commits or PRs | Implemented and verified contribution |
 | --- | --- | --- | --- |
-| Utkarsh Rastogi | __________ | `98bec74`, `54ffae4` | Cohort loader, preprocessing, Home Credit data audit and EDA |
-| Vraj Vashi | __________ | `a276015`, `e2630a7` | Model training, frozen scoring and PCA variance evidence |
-| Ansh Rupavatia | __________ | `47b6473`, `1f2387b`, `6ef1660` | Evaluation, validation-frozen cost study and demo integration |
-| Kabir Ahuja | __________ | `5535912`, `8653df0` | Demo launcher, feature-timing audit and rebuilt benchmark |
+| Utkarsh Rastogi | BT2024119 | `98bec74`, `54ffae4` | Cohort loader, preprocessing, Home Credit data audit and EDA |
+| Vraj Vashi | BT2024062 | `a276015`, `e2630a7` | Model training, frozen scoring and PCA variance evidence |
+| Ansh Rupavatia | IMT2024057 | `47b6473`, `1f2387b`, `6ef1660` | Evaluation, validation-frozen cost study and demo integration |
+| Kabir Ahuja | BT2024004 | `5535912`, `8653df0` | Demo launcher, feature-timing audit and rebuilt benchmark |
 
 ## Appendix C · Memo to the Head of Risk
 

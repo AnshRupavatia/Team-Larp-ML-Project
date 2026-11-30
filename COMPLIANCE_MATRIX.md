@@ -1,6 +1,6 @@
-# Course compliance matrix
+# Course rubric evidence
 
-**Basis** [ML project marking scheme](docs/rubric/ML_project.pdf), [Topic 5 brief](docs/rubric/Topic5_Loan_Default_Prediction.pdf), and the expanded final-audit instructions. The official rubric allocates 15 marks to the project and five to the individual viva. Status indicates evidence coverage. Grading is the TA’s decision.
+This page maps the project implementation and results to the course requirements. [ML project marking scheme](docs/rubric/ML_project.pdf) · [Topic 5 brief](docs/rubric/Topic5_Loan_Default_Prediction.pdf)
 
 ## Topic 5 dataset and leakage
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Genuine lender and real data | PASS | Home Credit’s labeled competition file, 307,511 records. [Report §2](docs/report/REPORT.md#2-problem-statement-and-dataset) |
 | At least 100,000 rows and 50 features | PASS | 120,000 applications, 120 raw predictors, 114 retained predictors. [Run summary](results/audited/tables/run_summary.json) |
-| One row per borrower | PASS with TA-approved interpretation | Unique `SK_ID_CURR` across all 307,511 original applications and the 120,000-row cohort. There is no person-level key. The team should retain the TA’s approval for the application-key interpretation. [Report §2](docs/report/REPORT.md#2-problem-statement-and-dataset) |
+| One row per borrower | PASS with TA-approved interpretation | Unique `SK_ID_CURR` across all 307,511 original applications and the 120,000-row cohort. The source supplies an application key. [Report §2](docs/report/REPORT.md#2-problem-statement-and-dataset) |
 | No synthetic primary benchmark | PASS | Real primary input has the recorded SHA-256. The synthetic fixture is reserved for tests. [Data guide](data/README_DATA.md) |
 | Representative subset and compute justification | PASS | Stratified 120,000-row seed-42 sample to preserve rare-label prevalence, 8.0725% vs 8.0729%. [Report §2](docs/report/REPORT.md#2-problem-statement-and-dataset) |
 | Defined outcome, unresolved records handled | PASS | Home Credit binary late-payment difficulty label. Lending Club status categories are not in this file. Zero unresolved source labels. [Run summary](results/audited/tables/run_summary.json) |
@@ -35,7 +35,7 @@
 | PCA (1) and comparable baseline | PASS | Same logistic pair with and without PCA. 69 of 265 encoded dimensions retained, 95.10% variance. [Variance plot](results/audited/figures/pca_variance.png) |
 | Decision Tree (1), CV & visualization/rules | PASS | Depth and leaf size candidates, selected depth 6 and minimum leaf 40. [Fold results](results/audited/tables/cv_search.csv) · [Tree rules](results/audited/tables/decision_tree_rules.txt) |
 | Random Forest (1), CV & evaluation | PASS | Depth and ensemble-size candidates, selected depth 8 and 60 trees. [Fold results](results/audited/tables/cv_search.csv) |
-| All five requested boosting types (2) | PASS | AdaBoost, Gradient Boosting, XGBoost, LightGBM, CatBoost. Each uses two joint configurations over three stratified training-only folds. [Fold results](results/audited/tables/cv_search.csv) |
+| Boosting algorithms (2) | PASS | AdaBoost, Gradient Boosting, XGBoost, LightGBM, CatBoost. Each uses two joint configurations over three stratified training-only folds. [Fold results](results/audited/tables/cv_search.csv) |
 | Common cohort and comparable preprocessing | PASS | Same predictors and row memberships, numeric scaling where required by the logistic comparison. [Trainer](src/loan_default/audit_train.py) · [Audit evaluator](src/loan_default/audit_evaluate.py) |
 | ROC AUC, AP, precision, recall, F1, balanced accuracy, MCC, confusion, Brier/log loss | PASS | All nine at shared threshold 0.50, with undefined precision preserved as missing. Operating details also available at validation-frozen review cutoffs. [Test metrics](results/audited/tables/test_metrics.csv) · [Review-capacity metrics](results/audited/tables/review_capacity_metrics.csv) |
 | CV mean and SD, findings and trade-offs | PASS | [CV results](results/audited/tables/cv_search.csv) · [Report §§5–6](docs/report/REPORT.md#5-methodology-and-model-selection) |
@@ -65,7 +65,7 @@
 | Batch upload, download and illustrative threshold cost | PASS | Direct XGBoost parity verified against downloaded two-row CSV. Slider estimates cost from validation; precise frozen cutoffs are exported separately. [Batch screen](results/audited/figures/ui_batch.png) · [Controls](results/audited/figures/ui_controls.png) |
 | Launch and reproduce | PASS | [README commands](README.md#reproduce-the-final-run) · [Browser test](scripts/check_audited_ui.py) |
 
-## Optional extensions and viva
+## Optional extensions
 
 | Requirement | Status | Evidence |
 | --- | --- | --- |
@@ -74,13 +74,11 @@
 | Explainability | PASS | XGBoost TreeSHAP aggregate, sample-level additivity check and example-row UI. [SHAP results](results/audited/tables/xgboost_shap.csv) |
 | Feasible fairness screen | PASS | Income subgroup diagnostics with denominators at 10:1. Evidence is limited to group error screening. [Income comparison](results/audited/tables/income_policy_errors.csv) |
 | Cross-lender generalizability | Optional, deferred | An alternative source must meet the scale and identifier criteria, provide a comparable outcome and permit documented feature-time alignment. [Report discussion](docs/report/REPORT.md#18-discussion-and-conclusion) |
-| Team of four and viva preparation | PASS | Four named members, 40+ questions, cheat sheet and contribution template. [Viva prep](VIVA_PREP.md) |
-| Individual viva and signed contribution records | PARTIAL · manual | Git history supplies the contribution evidence. Each member must confirm their roll number and work, rehearse the full workflow, and answer the TA’s questions. |
 
 ## Submission deliverables
 
 | Requirement | Status | Evidence |
 | --- | --- | --- |
-| Reproducible source and dependencies | PASS | [Pinned runtime](requirements.txt) · [Audit log](AUDIT_LOG.md) · [README](README.md) |
+| Reproducible source and dependencies | PASS | [Pinned runtime](requirements.txt) · [Reproduction commands](README.md#reproduce-the-final-run) |
 | Technical report with actual results | PASS | [Markdown](docs/report/REPORT.md) · [DOCX](docs/report/REPORT.docx) · [PDF](docs/report/REPORT.pdf) |
-| Cover details | PARTIAL · manual | The cover lists all four members. Add the roll numbers in the report source and regenerate the two exports. |
+| Team contribution evidence | PASS | [Contributions and commit references](docs/report/REPORT.md#appendix-b--rubric-mapping-and-reproduction) |

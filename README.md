@@ -2,7 +2,7 @@
 
 Team Larp benchmarks nine supervised pipelines on 120,000 Home Credit loan applications and serves the fitted pipelines through Streamlit.
 
-[Final report (PDF)](docs/report/REPORT.pdf) · [Rubric checklist](COMPLIANCE_MATRIX.md) · [Demo and viva](VIVA_PREP.md#live-demonstration)
+[Final report (PDF)](docs/report/REPORT.pdf) · [Rubric evidence](COMPLIANCE_MATRIX.md) · [Run the app](#run-the-ui)
 
 ## Problem statement
 
@@ -16,7 +16,6 @@ Sign in to Kaggle, accept the competition rules and place the unmodified `applic
 
 ```text
 app/                         Streamlit entry point and assets
-archive/                     Historical plans and local archived outputs
 data/                        Source guide, raw data, and generated splits
 docs/report/                 Report in Markdown, Word and PDF, plus the risk memo
 docs/rubric/                 Original course PDFs
@@ -28,8 +27,6 @@ scripts/                     App launch, browser QA and report export
 src/loan_default/            Installable benchmark package
 tests/                       Existing suite, synthetic fixture, and layout checks
 ```
-
-[Complete inventory and move plan](RESTRUCTURE_PLAN.md)
 
 ## Setup
 
@@ -64,7 +61,7 @@ After training and evaluating the audited bundle, start Streamlit from the repos
 & $py scripts/run_app.py --run models/audited
 ```
 
-Open the local URL printed by Streamlit. Choose a model and score the example or edit its fields. Adjust the flag cutoff and cost ratio. Enable comparison and explanation before scoring to see all model scores for the first row and the selected model’s local explanation. Download the example CSV for batch inputs and open the test chart panel for ROC and confusion matrices. [Viva walkthrough](VIVA_PREP.md#live-demonstration)
+Open the local URL printed by Streamlit. Choose a model and score the example or edit its fields. Adjust the flag cutoff and cost ratio. Enable comparison and explanation before scoring to see all model scores for the first row and the selected model’s local explanation. Download the example CSV for batch inputs and open the test chart panel for ROC and confusion matrices.
 
 ## Results summary
 
@@ -73,7 +70,7 @@ Logistic regression was selected by validation ROC AUC (0.6683). LightGBM led he
 ## Report and verification
 
 - [PDF](docs/report/REPORT.pdf) · [Word](docs/report/REPORT.docx) · [Markdown](docs/report/REPORT.md)
-- [Rubric compliance](COMPLIANCE_MATRIX.md) · [Audit log](AUDIT_LOG.md) · [Risk memo](docs/report/HEAD_OF_RISK.md) · [Viva prep](VIVA_PREP.md)
+- [Rubric evidence](COMPLIANCE_MATRIX.md) · [Risk memo](docs/report/HEAD_OF_RISK.md)
 
 To refresh the screenshots and report exports, install the optional report tools into your active environment. Use the installed Chrome path shown below or install Playwright Chromium and omit `--browser`.
 

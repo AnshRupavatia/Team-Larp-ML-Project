@@ -1,4 +1,6 @@
-# Cost-sensitive lending memo
+# Cost-sensitive lending memo from the earlier benchmark
+
+[Final Head of Risk memo](../docs/report/HEAD_OF_RISK.md)
 
 **To: Head of Risk**
 

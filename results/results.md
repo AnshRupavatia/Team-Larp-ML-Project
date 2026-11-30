@@ -1,10 +1,10 @@
-# Loan default benchmark results
+# Earlier seven-model benchmark
 
-The primary run used 120,000 Home Credit loan applications and 114 source predictors. The seed-42 split contained 84,000 training, 18,000 validation and 18,000 test applications. The test split had 1,453 adverse outcomes (8.07%). The [data audit](../data/README_DATA.md) records provenance, exclusions and professor approval of the dataset as reported by Kabir on 28 November 2026.
+This benchmark used 120,000 Home Credit loan applications and 114 source predictors. Its seed-42 split contained 84,000 training, 18,000 validation and 18,000 test applications. The test split had 1,453 adverse outcomes (8.07%). [Data guide](../data/README_DATA.md) · [Final nine-model benchmark](../docs/report/REPORT.md#6-model-benchmark-on-the-held-out-cohort)
 
 ## Reproduce the evaluation
 
-Install `requirements.txt` and follow the [run instructions](../README.md). With the team's validation predictions, run:
+Install `requirements.txt` and follow the [earlier benchmark runbook](../docs/REPRODUCTION.md). With the validation predictions, run:
 
 ```powershell
 python -m loan_default.evaluate models/reproduced/predictions.csv --split validation --output models/reproduced/validation

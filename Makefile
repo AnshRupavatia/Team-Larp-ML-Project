@@ -32,8 +32,8 @@ app:
 	"$(VENV_PYTHON)" scripts/run_app.py --run "$(DEMO_RUN)"
 
 report:
-	@echo "Existing benchmark report: results/results.md"
-	@echo "Existing cost memo: results/risk_memo.md"
+	@echo "Final benchmark report: docs/report/REPORT.pdf"
+	@echo "Head of Risk memo: docs/report/HEAD_OF_RISK.md"
 
 test:
 	"$(VENV_PYTHON)" -m pytest -q
