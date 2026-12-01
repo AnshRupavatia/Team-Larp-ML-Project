@@ -95,15 +95,22 @@ def reset_form(defaults: dict) -> None:
     st.session_state["form_values"] = defaults.copy()
     for field, value in defaults.items():
         st.session_state[f"assessment_{field}"] = value
-    for key in ("assessment_input", "assessment_scores", "assessment_explanations"):
+    for key in ("assessment_input", "assessment_scores", "assessment_explanations", "assessment_request", "assessment_source"):
         st.session_state.pop(key, None)
 
 
-def assessment_form(schema: dict, sample: pd.DataFrame) -> tuple[pd.DataFrame, bool]:
+def request_assessment(sample: pd.DataFrame, use_example: bool) -> None:
+    row = sample.copy()
+    if not use_example:
+        for name, value in st.session_state.form_values.items():
+            row[name] = st.session_state.get(f"assessment_{name}", value)
+    st.session_state["assessment_request"] = (row, "Example defaults" if use_example else "Entered features")
+
+
+def assessment_form(schema: dict, sample: pd.DataFrame) -> None:
     active = {key: spec for key, spec in FIELD_RULES.items() if key in sample}
     defaults = {name: None if pd.isna(sample.at[0, name]) else sample.at[0, name] for name in active}
     st.session_state.setdefault("form_values", defaults.copy())
-    edited = sample.copy()
     for group in ("Loan details", "Borrower profile", "Credit history"):
         with st.container(border=True):
             st.markdown(f"**{group}**")
@@ -116,19 +123,17 @@ def assessment_form(schema: dict, sample: pd.DataFrame) -> tuple[pd.DataFrame, b
                     value = st.session_state.form_values[name]
                     st.session_state[key] = float(value) if name in schema["numeric_features"] and value is not None else value
                 if name in schema["categorical_features"]:
-                    value = column.selectbox(label, [*schema["categorical_features"][name]["allowed_categories"], None],
-                                             key=key, help=help_text, format_func=lambda choice: choice or "(missing)",
-                                             on_change=remember, args=(key, name))
+                    column.selectbox(label, [*schema["categorical_features"][name]["allowed_categories"], None],
+                                     key=key, help=help_text, format_func=lambda choice: choice or "(missing)",
+                                     on_change=remember, args=(key, name))
                 else:
-                    value = column.number_input(label, min_value=lower, max_value=upper, value=None, step=1.0,
-                                                key=key, help=help_text, on_change=remember, args=(key, name))
-                edited[name] = value
+                    column.number_input(label, min_value=lower, max_value=upper, value=None, step=1.0,
+                                        key=key, help=help_text, on_change=remember, args=(key, name))
     st.caption("Other inputs use the downloadable example. Loan amounts were excluded during the timing review.")
     left, middle, right = st.columns([1.2, 1, 1])
-    assess = left.button("Assess risk", type="primary", width="stretch")
-    use_example = middle.button("Score example", width="stretch")
+    left.button("Assess risk", type="primary", width="stretch", on_click=request_assessment, args=(sample, False))
+    middle.button("Score example", width="stretch", on_click=request_assessment, args=(sample, True))
     right.button("Reset form", on_click=reset_form, args=(defaults,), width="stretch")
-    return (sample if use_example else edited), assess or use_example
 
 
 def signed_chart(frame: pd.DataFrame, label: str) -> None:
@@ -159,14 +164,19 @@ def assessment(run: Path, schema: dict, model: str, cutoff: float, ratio: int, m
     left, right = st.columns([1.2, 1], gap="large")
     sample = demo_row(schema)
     with left:
-        raw, submitted = assessment_form(schema, sample)
-        if submitted:
+        assessment_form(schema, sample)
+        request = st.session_state.get("assessment_request")
+        if request is not None:
+            raw, source = request
             st.session_state.pop("assessment_input", None)
             try:
                 inputs = prepare_inputs(raw, schema)
                 validate_fields(inputs)
-                st.session_state.update(assessment_input=inputs, assessment_scores={}, assessment_explanations={})
+                st.session_state.update(assessment_input=inputs, assessment_scores={}, assessment_explanations={},
+                                        assessment_source=source)
+                st.session_state.pop("assessment_request", None)
             except (ValueError, TypeError) as exc:
+                st.session_state.pop("assessment_request", None)
                 st.error(str(exc))
     with right:
         with st.container(border=True):
@@ -186,6 +196,7 @@ def assessment(run: Path, schema: dict, model: str, cutoff: float, ratio: int, m
                     st.progress(float(score))
                     st.html(f'<span class="rl-pill {level.lower()}">{level} risk</span>')
                     st.markdown(f"**{recommendation}**")
+                    st.caption(f"Input source · {st.session_state.get('assessment_source', 'Submitted application')}")
                     st.caption(f"{DISPLAY_NAMES[model]} assigned {score:.2%} against a {cutoff:.2%} cutoff. {TRIAGE_HELP}")
                     st.download_button("Download scores", result.to_csv(index=False), "scores.csv", "text/csv", on_click="ignore")
                 except (OSError, ValueError, TypeError) as exc:
@@ -211,6 +222,7 @@ def assessment(run: Path, schema: dict, model: str, cutoff: float, ratio: int, m
 
 
 def compare_application(run: Path, inputs: pd.DataFrame, models: list[str], cutoff: float, scores: dict) -> None:
+    from app.charts import comparison_bars, plot
     from loan_default.models import positive_scores
 
     with st.spinner("Scoring across the saved models…"):
@@ -224,6 +236,7 @@ def compare_application(run: Path, inputs: pd.DataFrame, models: list[str], cuto
     st.subheader("Model comparison")
     compare = threshold_view(np.array([scores[name] for name in models]), cutoff)
     compare.insert(0, "model", [DISPLAY_NAMES[name] for name in models])
+    plot(comparison_bars(compare, cutoff), key="application-comparison", height=390)
     decision_table(compare.drop(columns="row"))
 
 

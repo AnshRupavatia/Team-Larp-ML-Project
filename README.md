@@ -63,6 +63,8 @@ After training and evaluating the audited bundle, start RiskLens from the reposi
 
 Open the local URL printed by Streamlit. Choose **Risk assessment** to score the example or enter an application, and use the sidebar to switch models or thresholds. Open **Why this prediction?** for a local explanation or compare all nine scores. **Batch scoring** provides the input template, upload, and results download. **Model performance**, **Cost-sensitive policy**, and **Explainability** show the benchmark evidence and simulated policy results.
 
+Use **Data & PCA** for training distributions, correlations, and a scree plot. **Model performance → Efficiency** compares the published resource measurements and displays the Pareto frontier. **Error analysis** shows all-model and subgroup errors at the frozen review cutoffs, the benchmark cutoff, or the sidebar cutoff when local holdout predictions and subgroup assignments are available.
+
 The [UI changelog](app/UI_CHANGELOG.md) includes the browser check and screenshot command for RiskLens. The published report screenshots show the original interface.
 
 ## Results summary

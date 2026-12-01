@@ -84,6 +84,7 @@ def exercise(page, run: Path, folder: Path) -> None:
     page.get_by_role("button", name="Reset form").click()
     expect(page.get_by_text("Enter application details or score the example", exact=False)).to_be_visible()
     page.get_by_role("button", name="Score example").click()
+    expect(page.get_by_text("Input source · Example defaults", exact=True)).to_be_visible(timeout=45000)
     expect(page.get_by_role("button", name="Download scores")).to_be_visible(timeout=45000)
     for name in DISPLAY_NAMES.values():
         select_model(page, name)

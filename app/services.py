@@ -11,9 +11,9 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from loan_default.config import AUDIT_MODELS, MODELS_SUBDIR, PROJECT_ROOT
+from loan_default.config import AUDIT_MODELS, MODELS_SUBDIR
 
-EVIDENCE = PROJECT_ROOT / "results" / "audited"
+EVIDENCE = Path(__file__).resolve().parents[1] / "results" / "audited"
 DISPLAY_NAMES = {model: model.replace("_", " ").title() for model in AUDIT_MODELS}
 DISPLAY_NAMES.update(xgboost="XGBoost", lightgbm="LightGBM", catboost="CatBoost", adaboost="AdaBoost",
                      pca_logistic="PCA + logistic regression", logistic_reference="Logistic regression")

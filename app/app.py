@@ -12,6 +12,7 @@ if __name__ == "__main__":
 
 from app.analytics import explainability, methodology, performance, policy
 from app.components import ASSETS, assessment, batch_scoring, footer, init_theme, overview, wordmark
+from app.diagnostics import data_insights, error_analysis
 from app.services import DISPLAY_NAMES, EVIDENCE, artifact, demo_row, pipeline_for
 from app.services import prepare_inputs, read_uploaded_csv, score_input  # Public CSV helpers retained for existing callers.
 from loan_default.config import (
@@ -19,8 +20,8 @@ from loan_default.config import (
     MODELS, MODELS_SUBDIR, RUN_METADATA_FILE,
 )
 
-PAGES = ("Overview", "Risk assessment", "Batch scoring", "Model performance", "Cost-sensitive policy",
-         "Explainability", "About & methodology")
+PAGES = ("Overview", "Risk assessment", "Batch scoring", "Data & PCA", "Model performance",
+         "Error analysis", "Cost-sensitive policy", "Explainability", "About & methodology")
 
 
 def legacy_scores(run: Path, schema: dict, models: list[str], cutoff: float) -> None:
@@ -91,7 +92,9 @@ def main() -> None:
         "Overview": lambda: overview(summary),
         "Risk assessment": lambda: assessment(run, schema, model, cutoff, ratio, models),
         "Batch scoring": lambda: batch_scoring(run, schema, model, cutoff, models),
+        "Data & PCA": lambda: data_insights(summary),
         "Model performance": lambda: performance(run, model, summary),
+        "Error analysis": lambda: error_analysis(run, model, cutoff),
         "Cost-sensitive policy": lambda: policy(run, model, ratio, cutoff),
         "Explainability": lambda: explainability(run, model),
         "About & methodology": lambda: methodology(summary, models),

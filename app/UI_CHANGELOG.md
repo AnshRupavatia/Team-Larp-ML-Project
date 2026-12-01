@@ -2,6 +2,10 @@
 
 The redesign uses the audited joblib bundle under `models/audited` and published evidence under `results/audited`. The original Streamlit files are in `archive/app_old`.
 
+## Hybrid preview
+
+The hybrid keeps the RiskLens layout and adapts the interactive analysis patterns from Vraj's frontend. **Data & PCA** adds class balance, interactive training distributions, a correlation heatmap, and PCA variance. **Model performance** adds interactive ranking curves, outcome score distributions, and a Pareto frontier based on the published resource measurements. **Error analysis** adds a dedicated all-model comparison, subgroup rates, and overlap matrices. The published review cutoffs are the default. The sidebar cutoff is available as a separate exploratory view when the local holdout files are present.
+
 | Workspace | Rubric evidence |
 | --- | --- |
 | Overview | Shows the published held-out leader, ROC AUC, cohort size, and retained feature count. It also names the separate validation-selected model. |
@@ -30,12 +34,10 @@ The screenshot checker uses Playwright from the existing report requirements. Ru
 & .venv/Scripts/python.exe tests/check_redesigned_ui.py --browser 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 ```
 
-## Merge
+## Check the local preview
 
-After reviewing the branch, fast-forward GitHub `main` from the committed redesign:
+With the hybrid running on port 8502, verify the additional analytical views from the repository root:
 
 ```powershell
-git push origin ui/redesign:refs/heads/main
+& .venv/Scripts/python.exe tests/check_hybrid_preview.py --browser 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 ```
-
-If GitHub `main` has advanced, Git will reject the push. Integrate the newer commits on the redesign branch and rerun the checks before pushing.

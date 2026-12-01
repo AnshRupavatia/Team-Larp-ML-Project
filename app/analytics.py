@@ -7,7 +7,9 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from app.charts import outcome_histogram, plot, rank_curves
 from app.components import INK, TEAL, cards, chart, heading
+from app.diagnostics import model_efficiency, read_columns
 from app.services import (
     DISPLAY_NAMES, EVIDENCE, artifact, comparison_curves, feature_weights, grouped_summary,
     pipeline_for, policy_grid, report_table, validation_cost,
@@ -73,19 +75,8 @@ def performance(run: Path, model: str, summary: dict) -> None:
         if path.is_file():
             data = comparison_curves(path, path.stat().st_mtime_ns)
             data = data.loc[data.curve.eq(choice)]
-            x, y = ("False positive rate", "True positive rate") if choice == "ROC" else ("Recall", "Precision")
-            line = alt.Chart(data).mark_line(strokeWidth=2).encode(
-                x=alt.X("x:Q", title=x, scale=alt.Scale(domain=[0, 1])),
-                y=alt.Y("y:Q", title=y, scale=alt.Scale(domain=[0, 1])),
-                order="order:Q", color=alt.Color("model:N", title="Model"),
-                tooltip=[alt.Tooltip("model:N", title="Model"), alt.Tooltip("x:Q", title=x, format=".3f"),
-                         alt.Tooltip("y:Q", title=y, format=".3f")],
-            )
-            prevalence = float(frame.prevalence.iloc[0])
-            baseline = pd.DataFrame({"x": [0, 1], "y": [0, 1] if choice == "ROC" else [prevalence, prevalence]})
-            reference = alt.Chart(baseline).mark_line(color="#71817f", strokeDash=[6, 4]).encode(x="x:Q", y="y:Q")
-            chart(reference + line, 330)
-            st.caption("The dashed line shows random ranking. Curves use the local held-out scores.")
+            plot(rank_curves(data, choice, frame, model), key="ranking-curves", height=395)
+            st.caption("The dashed line shows random ranking. Click a legend entry to toggle a curve. The sidebar model is emphasized.")
         else:
             name = "roc" if choice == "ROC" else "precision_recall"
             st.image(str(EVIDENCE / "figures" / f"{name}.png"), caption=f"Published held-out {choice} curves")
@@ -94,7 +85,18 @@ def performance(run: Path, model: str, summary: dict) -> None:
                                 format_func=DISPLAY_NAMES.get, key="matrix_model", persist_state="session")
         row = frame.loc[frame.model_id.eq(selected)].iloc[0]
         st.subheader(f"{DISPLAY_NAMES[selected]} · held-out outcomes")
-        confusion(row)
+        left, right = st.columns([1, 1.25])
+        with left:
+            confusion(row)
+        with right:
+            path = run / "test_predictions.csv"
+            if path.is_file():
+                scores = read_columns(path, ("model_id", "y_true", "score"), path.stat().st_mtime_ns)
+                selected_scores = scores.loc[scores.model_id.eq(selected)].rename(columns={"y_true": "target"})
+                distribution = outcome_histogram(selected_scores, "score", "Raw model score")
+                distribution.add_vline(x=float(row.threshold), line_dash="dot", annotation_text=f"Cutoff {row.threshold:.2f}")
+                distribution.update_xaxes(tickformat=".0%")
+                plot(distribution, key="held-out-score-distribution", height=285)
         st.caption(f"Fixed benchmark cutoff {row.threshold:.2f}. The interactive screening threshold is used on the scoring pages.")
     with calibration:
         st.subheader("Probability calibration")
@@ -106,15 +108,7 @@ def performance(run: Path, model: str, summary: dict) -> None:
         st.caption("Calibration maps were fit on validation. The screening tool shows raw pipeline scores.")
     with efficiency:
         st.subheader("Runtime and stability")
-        data = labelled(report_table("efficiency"))
-        measures = {"Warm inference · ms / 1,000": "inference_ms_per_1000",
-                    "Training time · seconds": "fit_seconds", "Saved pipeline · MiB": "model_size_mib"}
-        measure = st.selectbox("Resource measure", measures)
-        field = measures[measure]
-        chart(alt.Chart(data).mark_bar(color=TEAL, cornerRadiusEnd=4).encode(
-            x=alt.X(f"{field}:Q", title=measure), y=alt.Y("model:N", title=None, sort="x"),
-            tooltip=["model:N", alt.Tooltip(f"{field}:Q", title=measure, format=".3f")],
-        ), 235)
+        model_efficiency()
         with st.expander("Cross-validation stability"):
             data = labelled(report_table("cv_search").loc[lambda rows: rows.selected])
             st.dataframe(data[["model", "folds", "roc_auc_mean", "roc_auc_std"]], hide_index=True,
