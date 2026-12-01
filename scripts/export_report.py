@@ -1,7 +1,9 @@
 """Export the Markdown submission report to A4 PDF and Word."""
 
 import argparse
+from hashlib import sha256
 from pathlib import Path
+import re
 from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
@@ -26,6 +28,8 @@ section:first-child p { font-size: 13pt; line-height: 1.65; }
 h1 { color: #13365a; font-size: 34pt; line-height: 1.1; max-width: 145mm; margin: 10mm 0 10mm; }
 h2 { color: #13365a; font-size: 19pt; line-height: 1.12; margin: 0 0 4mm; border-bottom: 2px solid #65a49d; padding-bottom: 2mm; }
 h3 { color: #204f68; font-size: 13pt; margin: 4mm 0 1mm; break-after: avoid; }
+#contents + ul { columns: 2; padding-left: 6mm; }
+#contents + ul li { margin: 0 0 2mm; break-inside: avoid; }
 p { margin: 0 0 3mm; orphans: 2; widows: 2; }
 a { color: #11568a; }
 table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 8.4pt; }
@@ -37,11 +41,12 @@ tr, figure { break-inside: avoid; }
 figure { margin: 2mm 0 4mm; text-align: center; }
 figure img { width: auto; height: auto; max-width: 100%; max-height: 78mm; object-fit: contain; }
 figure img[src*="ui_"] { max-height: 58mm; }
-section:nth-child(4) figure { display: inline-block; width: 48%; margin-right: 1%; vertical-align: top; }
-section:nth-child(4) figure img, section:nth-child(15) figure img,
-section:nth-child(16) figure img { max-height: 60mm; }
-section:nth-child(6) figure img, section:nth-child(12) figure img,
-section:nth-child(13) figure img { max-height: 67mm; }
+section:has([id="3-exploratory-data-analysis-and-preprocessing"]) figure {
+    display: inline-block; width: 48%; margin-right: 1%; vertical-align: top;
+}
+section:has([id="3-exploratory-data-analysis-and-preprocessing"]) figure img { max-height: 60mm; }
+section:has([id^="14-"]) figure img, section:has([id^="15-"]) figure img { max-height: 60mm; }
+section:has([id^="16-"]) figure img, section:has([id^="17-"]) figure img { max-height: 48mm; }
 figcaption { text-align: left; color: #37566b; font-size: 9pt; margin-top: 1mm; }
 pre { background: #f0f5f8; padding: 2mm; font-size: 8pt; white-space: pre-wrap; }
 code { font-family: Consolas, monospace; font-size: .9em; }
@@ -49,9 +54,14 @@ blockquote { margin-left: 0; border-left: 3px solid #65a49d; padding-left: 3mm; 
 """
 
 
+def heading_id(title, separator):
+    return re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", separator)
+
+
 def content(source):
     body = html.fragment_fromstring(
-        markdown(source.read_text(encoding="utf-8"), extensions=["tables", "fenced_code"]), create_parent="main"
+        markdown(source.read_text(encoding="utf-8"), extensions=["tables", "fenced_code", "toc"],
+                 extension_configs={"toc": {"slugify": heading_id}}), create_parent="main"
     )
     section = html.Element("section")
     sections = [section]
@@ -95,6 +105,10 @@ def pdf(sections, path, executable):
         rendered.unlink()
 
 
+def bookmark_name(anchor):
+    return f"section_{sha256(anchor.encode()).hexdigest()[:24]}"
+
+
 def add_inline(paragraph, node):
     if node.text:
         paragraph.add_run(node.text)
@@ -106,12 +120,16 @@ def add_inline(paragraph, node):
             run.italic = True
         if item.tag == "code":
             run.font.name = "Consolas"
-        if item.tag == "a" and item.get("href", "").startswith("https://"):
+        href = item.get("href", "")
+        if item.tag == "a" and href.startswith(("https://", "#")):
             hyperlink = OxmlElement("w:hyperlink")
-            relationship = paragraph.part.relate_to(
-                item.get("href"), "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
-                is_external=True)
-            hyperlink.set(qn("r:id"), relationship)
+            if href.startswith("#"):
+                hyperlink.set(qn("w:anchor"), bookmark_name(href[1:]))
+            else:
+                relationship = paragraph.part.relate_to(
+                    href, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+                    is_external=True)
+                hyperlink.set(qn("r:id"), relationship)
             run.font.color.rgb = RGBColor.from_string("11568A")
             run.underline = True
             hyperlink.append(run._r)
@@ -142,6 +160,7 @@ def word(sections, path):
     field.set(qn("w:instr"), "PAGE")
     footer._p.append(field)
 
+    bookmark_id = 0
     for index, section in enumerate(sections):
         if index:
             document.add_page_break()
@@ -152,12 +171,21 @@ def word(sections, path):
                 paragraph = document.add_paragraph(item.text_content(), style=style)
                 if tag == "h1":
                     paragraph.paragraph_format.space_before = Pt(82)
+                if anchor := item.get("id"):
+                    bookmark_id += 1
+                    start = OxmlElement("w:bookmarkStart")
+                    start.set(qn("w:id"), str(bookmark_id))
+                    start.set(qn("w:name"), bookmark_name(anchor))
+                    end = OxmlElement("w:bookmarkEnd")
+                    end.set(qn("w:id"), str(bookmark_id))
+                    paragraph.runs[0]._r.addprevious(start)
+                    paragraph._p.append(end)
             elif tag == "figure":
                 file = Path(url2pathname(urlsplit(item[0].get("src")).path))
                 with Image.open(file) as picture:
                     if file.name.startswith("ui_"):
                         max_height = 2.28
-                    elif index in {3, 5, 11, 12, 14, 15}:
+                    elif section[0].get("id", "").split("-")[0] in {"3", "5", "11", "12", "14", "15"}:
                         max_height = 2.35
                     else:
                         max_height = 3.0

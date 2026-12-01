@@ -4,21 +4,48 @@
 
 **Team Larp**
 
-Final technical report · 30 November 2026
+**[Course name]** · **[Submission date]**
 
-Utkarsh Rastogi · Roll number - BT2024119
+[Team member 1] · [Roll number 1]
 
-Vraj Vashi · Roll number - BT2024062
+[Team member 2] · [Roll number 2]
 
-Ansh Rupavatia · Roll number - IMT2024057
+[Team member 3] · [Roll number 3]
 
-Kabir Ahuja · Roll number - BT2024004
+[Team member 4] · [Roll number 4]
 
 **Dataset** Home Credit Default Risk
 
 **Declared analyses** B · Data and Prediction Visualization, C · Model Efficiency, E · Error Analysis
 
 **GitHub repository** [github.com/AnshRupavatia/Team-Larp-ML-Project](https://github.com/AnshRupavatia/Team-Larp-ML-Project)
+
+## Contents
+
+- [1. Abstract](#1-abstract)
+- [2. Problem statement and dataset](#2-problem-statement-and-dataset)
+- [3. Exploratory data analysis and preprocessing](#3-exploratory-data-analysis-and-preprocessing)
+- [4. Leakage identification and handling](#4-leakage-identification-and-handling)
+- [5. Methodology and model selection](#5-methodology-and-model-selection)
+- [6. Model benchmark on the held-out cohort](#6-model-benchmark-on-the-held-out-cohort)
+- [7. Analysis B · Feature relationships and separation](#7-analysis-b--feature-relationships-and-separation)
+- [8. Analysis B · Categorical rates and PCA projection](#8-analysis-b--categorical-rates-and-pca-projection)
+- [9. Analysis B · Comparative model ranking](#9-analysis-b--comparative-model-ranking)
+- [10. Analysis B · Comparative score behaviour](#10-analysis-b--comparative-score-behaviour)
+- [11. Analysis C · Model efficiency](#11-analysis-c--model-efficiency)
+- [12. Analysis E · Error profiles and review capacity](#12-analysis-e--error-profiles-and-review-capacity)
+- [13. Analysis E · Segment patterns and extreme errors](#13-analysis-e--segment-patterns-and-extreme-errors)
+- [14. Cost-sensitive lending](#14-cost-sensitive-lending)
+- [15. Calibration, explainability and fairness](#15-calibration-explainability-and-fairness)
+- [16. RiskLens · Application scoring](#16-risklens--application-scoring)
+- [17. RiskLens · Evaluation views](#17-risklens--evaluation-views)
+- [17A. RiskLens · Policy, explanations and methods](#17a-risklens--policy-explanations-and-methods)
+- [18. Discussion and conclusion](#18-discussion-and-conclusion)
+- [19. References](#19-references)
+- [Appendix A · Hyperparameters and rules](#appendix-a--hyperparameters-and-rules)
+- [Appendix B · Requirements coverage and reproduction](#appendix-b--requirements-coverage-and-reproduction)
+- [Appendix C · Memo to the Head of Risk](#appendix-c--memo-to-the-head-of-risk)
+- [Appendix D · Additional benchmark figures](#appendix-d--additional-benchmark-figures)
 
 ## 1. Abstract
 
@@ -48,7 +75,7 @@ The 114 retained inputs comprise 98 numeric and 16 categorical variables. Traini
 
 Deterministic source cleanup normalizes null-like strings, treats `XNA` as missing, and maps the anomalous employment-days code `365243` to missing. Valid negative values represent dates relative to the application and are preserved. The selected numeric fields are already numeric in the source. The labeled Home Credit table does not contain percent strings, Lending Club employment-tenure strings or an absolute application date. The pipeline preserves useful missingness through numeric indicators learned on each fit and a categorical missing-value token. The three `COMMONAREA_*` fields were each 69.8% missing overall, compared with 73.9% for the adverse class and 69.4% for the other class. This difference supports examining missingness as a potential source of signal. There were no all-missing training predictors among the eligible 114.
 
-Training-fitted median imputation and bounded one-hot encoding (up to 25 categories per field) were shared by all models. Only the logistic pair standardized numeric columns and their numeric missingness indicators. Tree and booster pipelines used unscaled inputs with the same imputation and encoding. The benchmark retained the observed class balance and used stratified splits, ranking metrics, and a separate validation-frozen policy for class decisions. The class distribution and missing-value audit are in Figures 1–2.
+Training-fitted median imputation and bounded one-hot encoding (up to 25 categories per field) were shared by all models. Only the logistic pair standardized numeric columns and their numeric missingness indicators. Tree and booster pipelines used unscaled inputs with the same imputation and encoding. The benchmark retained the observed class balance and used stratified splits, ranking metrics, and a separate validation-frozen policy for class decisions. The class distribution and missing-value profiles are in Figures 1–2.
 
 ![Figure 1. Training target counts show the minority class at 8.07%.](../../results/audited/figures/eda/class_balance.png)
 
@@ -73,7 +100,7 @@ The prediction point is a completed application before a lending decision. Appli
 
 The source application table has no own-loan payment totals, recoveries, collections, balances, settlement, hardship, payment-plan or last/next-payment fields. It also has no Lending Club grade, subgrade, interest rate or issue date. A lender-assigned price or grade can be appropriate when it is provably available at the intended prediction point. It can otherwise capture the prior decision or a later step. This benchmark excludes the six ambiguous fields and avoids auxiliary performance tables entirely. There are no target-encoded or outcome-derived features.
 
-Split assignment precedes training-profile checks and all fitted transformations. Hyperparameter selection uses stratified training folds and a fresh complete pipeline in each fold. The source has no absolute application timestamp, so the 70/15/15 random split is stratified by label. This setup supports in-cohort evaluation. A new out-of-time cohort would be needed to measure temporal generalization. The greatest final test ROC AUC was 0.6807, which offers no obvious score-based leakage warning. The per-field audit and prior timing comparison provide the stronger evidence. [Final feature ledger](../../results/audited/tables/feature_decisions.csv) · [Earlier six-field timing check](../../results/tables/timing_sensitivity.csv)
+Split assignment precedes training-profile checks and all fitted transformations. Hyperparameter selection uses stratified training folds and a fresh complete pipeline in each fold. The source has no absolute application timestamp, so the 70/15/15 random split is stratified by label. This setup supports in-cohort evaluation. A new out-of-time cohort would be needed to measure temporal generalization. The greatest final test ROC AUC was 0.6807, which offers no obvious score-based leakage warning. The per-field timing check and prior timing comparison provide the stronger evidence. [Final feature ledger](../../results/audited/tables/feature_decisions.csv) · [Earlier six-field timing check](../../results/tables/timing_sensitivity.csv)
 
 ## 5. Methodology and model selection
 
@@ -169,19 +196,19 @@ All pipelines used a shared two-thread budget. Fit time includes transformations
 
 **Table 6. Cost and complexity across the final pipelines**
 
-| Model | Fit s | ms / 1k | MiB | Trees | Nodes / coefficients | RSS increase MiB |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| PCA + logistic | 11.26 | 30.40 | 0.166 | — | 70 coefficients | 7.14 |
-| Decision tree | 14.47 | 20.15 | 0.026 | 1 | 111 nodes | 3.20 |
-| Random forest | 16.99 | 16.91 | 1.500 | 60 | 19,058 nodes | 3.31 |
-| AdaBoost | 121.16 | 47.32 | 0.069 | 50 | 350 nodes | 3.04 |
-| Gradient Boosting | 68.18 | 7.86 | 0.104 | 60 | 892 nodes | 1.18 |
-| XGBoost | 2.74 | 7.40 | 0.071 | 40 | 598 nodes | 2.04 |
-| Logistic regression | 3.44 | 6.96 | 0.023 | — | 266 coefficients | 2.10 |
-| LightGBM | 2.59 | 7.87 | 0.095 | 40 | 1,160 nodes | 0.03 |
-| CatBoost | 2.76 | 6.92 | 0.048 | 40 | 1,240 nodes | 1.98 |
+| Model | Fit s | ms / 1k | MiB | Trees | Nodes / coefficients |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PCA + logistic | 11.26 | 30.40 | 0.166 | — | 70 coefficients |
+| Decision tree | 14.47 | 20.15 | 0.026 | 1 | 111 nodes |
+| Random forest | 16.99 | 16.91 | 1.500 | 60 | 19,058 nodes |
+| AdaBoost | 121.16 | 47.32 | 0.069 | 50 | 350 nodes |
+| Gradient Boosting | 68.18 | 7.86 | 0.104 | 60 | 892 nodes |
+| XGBoost | 2.74 | 7.40 | 0.071 | 40 | 598 nodes |
+| Logistic regression | 3.44 | 6.96 | 0.023 | — | 266 coefficients |
+| LightGBM | 2.59 | 7.87 | 0.095 | 40 | 1,160 nodes |
+| CatBoost | 2.76 | 6.92 | 0.048 | 40 | 1,240 nodes |
 
-LightGBM combined the shortest measured fit and highest test AUC on this machine. The logistic reference used the smallest artifact and scored in roughly 7 ms per 1,000. The PCA pipeline has fewer classifier coefficients but stores a projection, which increased size and latency. AdaBoost’s end-to-end fit took over two minutes for moderate ranking quality in this configuration. Timing can vary by hardware, IO, concurrent load and library build. [Runtime and resource table](../../results/audited/tables/efficiency.csv)
+LightGBM combined the shortest measured fit and highest test AUC on this machine. The logistic reference used the smallest artifact and scored in roughly 7 ms per 1,000. The PCA pipeline has fewer classifier coefficients but stores a projection, which increased size and latency. AdaBoost’s end-to-end fit took over two minutes for moderate ranking quality in this configuration. Timing and incremental process memory can vary by hardware, I/O, concurrent load and library build. The linked resource table gives the memory observations. [Runtime and resource table](../../results/audited/tables/efficiency.csv)
 
 ![Figure 12. Held-out ROC AUC versus measured fit time on a log scale.](../../results/audited/figures/efficiency.png)
 
@@ -250,26 +277,47 @@ An optional screen compares income bands under each model’s 10:1 frozen policy
 
 ![Figure 18. Held-out XGBoost TreeSHAP contributions on the log-odds scale.](../../results/audited/figures/xgboost_shap.png)
 
-## 16. User interface · Single application
+## 16. RiskLens · Application scoring
 
-Streamlit loads the run’s training-derived input schema, selected joblib pipeline, aggregate benchmark and validation cost grid. A user can change income, employment days, contract type and income type, or leave them blank for pipeline imputation. Other fields are populated from the example CSV. The app reports raw probability, class decision and risk category. The cutoff resets the flag boundary for an unchanged score and updates the cost estimate for the selected ratio. The expected cost comes from the validation split.
+RiskLens is a Streamlit application. A model selection loads the corresponding saved preprocessing and classifier pipeline using a local cache keyed by file path and modification time. Scoring uses the pipeline’s positive-class probability for both single applications and batches. The classification threshold changes the flag without changing that probability. Published benchmark tables are loaded separately from user inputs.
 
-Compare mode runs all saved models on the first input row. The XGBoost explanation shows TreeSHAP in raw log-odds. Other models show the score change from replacing each input in turn with the training-derived example value. Figures 19–20 show the controls and an explanation on example inputs.
+**Overview.** The landing page introduces the problem, source, class balance, and completed benchmark.
 
-![Figure 19. Model selector, adjustable cutoff, validation cost and editable application controls.](../../results/audited/figures/ui_controls.png)
+![Figure 19. RiskLens overview and benchmark context.](../figures_for_report/ui_overview.png)
 
-![Figure 20. Example row scoring, cross-model comparison and XGBoost TreeSHAP.](../../results/audited/figures/ui_explanation.png)
+**Risk Assessment.** Use the example or edit the application fields, choose a model and threshold, and score. A comparison runs the same application through all available models. The XGBoost explanation gives positive and negative TreeSHAP contributions to the model margin.
 
-## 17. User interface · Batch and evaluation
+![Figure 20. Single-application score, threshold decision and explanation.](../figures_for_report/ui_assessment.png)
 
-The user downloads the example to obtain the input schema, uploads CSV rows, and downloads the results. Numeric values and header shape are validated. Figure 21 shows valid batch scoring. Figure 22 shows the evaluative test charts panel. Figure 23 shows malformed upload handling. Chrome verification compared the downloaded CSV to a direct call to the saved XGBoost pipeline using the same input and covered a blank editable input.
+**Batch Scoring.** Download a schema-compatible example, upload a CSV, and download scored rows. The pipeline imputes missing optional fields under the training-fitted preprocessing rules. The app validates the inputs and gives feedback on invalid files.
 
-![Figure 21. Valid two-row batch with downloadable probability and risk-class results.](../../results/audited/figures/ui_batch.png)
+![Figure 21. Batch scoring and downloadable flags.](../figures_for_report/ui_batch.png)
 
-![Figure 22. Test ranking metrics and the expandable ROC and confusion matrix panel.](../../results/audited/figures/ui_metrics.png)
+## 17. RiskLens · Evaluation views
 
-![Figure 23. Rejected malformed CSV with a clear validation message.](../../results/audited/figures/ui_validation.png)
+**Data & PCA.** Inspect the cohort, feature distributions, missingness, correlations, and PCA evidence. **Model Performance.** Compare all models on held-out metrics, ROC and precision–recall curves, calibration, and confusion counts. The published benchmark keeps the 0.50 cutoff.
 
+![Figure 22. Data Insights and training feature evidence.](../figures_for_report/ui_data.png)
+
+![Figure 23. Held-out metrics and discrimination curves.](../figures_for_report/ui_performance.png)
+
+**Efficiency tab.** Compare size, fit time, and inference speed. **Error Analysis.** Compare error profiles and inspect selected-model segment results. Filters and operating points provide context for differences in error rates.
+
+![Figure 24. Model efficiency comparisons.](../figures_for_report/ui_efficiency.png)
+
+![Figure 25. Threshold-dependent error analysis.](../figures_for_report/ui_errors.png)
+
+## 17A. RiskLens · Policy, explanations and methods
+
+**Cost-Sensitive Policy.** Change the cost ratio to compare validation-derived policy choices. Held-out estimates use a validation-frozen threshold. The page also shows validation cost for the current user-selected cutoff.
+
+![Figure 26. Cost-ratio control and validation-derived policy.](../figures_for_report/ui_policy.png)
+
+**Explainability.** Inspect model-level feature evidence, including XGBoost’s published TreeSHAP summary. **About & methodology.** View training scope, methodology and evaluation limitations.
+
+![Figure 27. Model explanation and feature evidence.](../figures_for_report/ui_explainability.png)
+
+![Figure 28. About page with methodology and limitations.](../figures_for_report/ui_about.png)
 ## 18. Discussion and conclusion
 
 The benchmark illustrates a distinction between discrimination and decisions. LightGBM produced the strongest held-out ranking in this suite. The validation-selected logistic reference gave the lowest held-out simulated 10:1 policy cost among the nine methods while using the smallest artifact. Different targets, review constraints and costs can favor a different operating point or model. PCA’s reduction was measurable. Its contribution to ranking was small and varied by split.
@@ -289,6 +337,9 @@ The project delivers nine reproducible pipelines, evaluation on aligned holdout 
 7. Scikit-learn developers. *Probability Calibration*. [User guide](https://scikit-learn.org/stable/modules/calibration.html)
 8. LightGBM developers. *LGBMClassifier*. [API documentation](https://lightgbm.readthedocs.io/en/v4.6.0/pythonapi/lightgbm.LGBMClassifier.html)
 9. CatBoost developers. *CatBoostClassifier*. [API documentation](https://catboost.ai/docs/en/concepts/python-reference_catboostclassifier)
+10. Freund, Y., and Schapire, R. E. *A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting*. Journal of Computer and System Sciences, 55(1), 119–139, 1997. [DOI](https://doi.org/10.1006/jcss.1997.1504)
+11. Friedman, J. H. *Greedy Function Approximation: A Gradient Boosting Machine*. Annals of Statistics, 29(5), 1189–1232, 2001. [DOI](https://doi.org/10.1214/aos/1013203451)
+12. Scikit-learn developers. *Principal component analysis (PCA)*. [API documentation](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html)
 
 ## Appendix A · Hyperparameters and rules
 
@@ -308,7 +359,7 @@ The project delivers nine reproducible pipelines, evaluation on aligned holdout 
 
 The fitted tree’s root partition uses `DAYS_EMPLOYED ≤ −1382.50` for the imputed employment value. The next split on that branch is `DAYS_BIRTH ≤ −12914.50`. Rules use imputed or encoded values. The thresholds describe associations learned from training data and should not be read as business policy. [Fitted tree’s top rules](../../results/audited/tables/decision_tree_rules.txt) · [All candidates and fold scores](../../results/audited/tables/cv_search.csv)
 
-## Appendix B · Rubric mapping and reproduction
+## Appendix B · Requirements coverage and reproduction
 
 **Table B1. Course requirements and report evidence**
 
@@ -319,31 +370,10 @@ The fitted tree’s root partition uses `DAYS_EMPLOYED ≤ −1382.50` for the i
 | EDA and preprocessing (2) | Sections 2–4 and 7–8 |
 | Benchmarking (5) | Sections 5–6, Tables 3–5, Appendix A |
 | Three declared analyses (6) | Sections 7–10 (B), 11 (C), 12–13 (E) |
-| Additional development and UI (2) | Sections 16–17, Figures 19–23 |
-| Team contribution evidence | Table B2 and referenced Git commits |
+| Additional development and UI (2) | Sections 16–17A, Figures 19–28 |
 | Topic 5 optional extension | Sections 14–15, Appendix C |
 
-Use Python 3.12 with the exact repository runtime requirements. From the repository root, with the Home Credit file in `data/raw/application_train.csv`, execute:
-
-```text
-python -m pip install -r requirements.txt
-python -m pip install -e ".[test]"
-python -m pytest -q
-python -m loan_default.audit_train
-python -m loan_default.audit_evaluate
-python scripts/run_app.py --run models/audited
-```
-
-[Course rubric evidence](../../COMPLIANCE_MATRIX.md) · [Reproduction and browser check](../../README.md)
-
-**Table B2. Contributions documented in Git**
-
-| Team member | Roll number | Relevant commits or PRs | Implemented and verified contribution |
-| --- | --- | --- | --- |
-| Utkarsh Rastogi | BT2024119 | `98bec74`, `54ffae4` | Cohort loader, preprocessing, Home Credit data audit and EDA |
-| Vraj Vashi | BT2024062 | `a276015`, `e2630a7` | Model training, frozen scoring and PCA variance evidence |
-| Ansh Rupavatia | IMT2024057 | `47b6473`, `1f2387b`, `6ef1660` | Evaluation, validation-frozen cost study and demo integration |
-| Kabir Ahuja | BT2024004 | `5535912`, `8653df0` | Demo launcher, feature-timing audit and rebuilt benchmark |
+Use Python 3.12 and the pinned package versions. Place the Home Credit file in `data/raw/application_train.csv` and follow the repository README in order to install, test, train, evaluate and launch the UI. The training and evaluation scripts replace notebook execution. Reproduced aggregate evidence is written separately from the published tables. [Reproduction instructions](../../README.md#reproduce-the-final-run)
 
 ## Appendix C · Memo to the Head of Risk
 
