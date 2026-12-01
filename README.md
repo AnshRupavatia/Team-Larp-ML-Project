@@ -31,10 +31,15 @@ tests/                       Existing suite, synthetic fixture, and layout check
 
 ## Setup
 
-Use Python 3.12. From the repository root:
+Use Python 3.12. On Windows, run the following from the repository root. The first branch supports the standard per-user install even when `python` resolves to the Microsoft Store alias.
 
 ```powershell
-python -m venv .venv
+$python312 = Join-Path $env:LOCALAPPDATA "Programs\Python\Python312\python.exe"
+if (Test-Path -LiteralPath $python312) {
+    & $python312 -m venv .venv
+} else {
+    py -3.12 -m venv .venv
+}
 $py = ".venv/Scripts/python.exe"
 & $py -m pip install -r requirements.txt
 & $py -m pip install -e ".[test]"
