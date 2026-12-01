@@ -97,6 +97,11 @@ def exercise(page, run: Path, folder: Path) -> None:
     expect(page.get_by_role("heading", name="Model comparison")).to_be_visible(timeout=45000)
     page.get_by_role("heading", name="Risk assessment").scroll_into_view_if_needed()
     capture(page, folder, "assessment")
+    with page.expect_download() as transfer:
+        page.get_by_role("button", name="Download scores", exact=True).click()
+    single = pd.read_csv(transfer.value.path())
+    np.testing.assert_allclose(single.score, [0.08110431], atol=1e-8, rtol=0)
+    assert not single.flag_at_threshold.iat[0]
     page.get_by_text("Why this prediction?", exact=True).scroll_into_view_if_needed()
     page.get_by_role("heading", name="Model comparison").scroll_into_view_if_needed()
     capture(page, folder, "local_explanation")

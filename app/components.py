@@ -169,6 +169,8 @@ def assessment(run: Path, schema: dict, model: str, cutoff: float, ratio: int, m
     from loan_default.models import positive_scores
 
     heading("Risk assessment", "Score one application and inspect the factors behind the model output.")
+    with st.spinner("Loading the selected model…"):
+        pipeline = pipeline_for(run, model)
     left, right = st.columns([1.2, 1], gap="large")
     sample = demo_row(schema)
     with left:
@@ -197,7 +199,7 @@ def assessment(run: Path, schema: dict, model: str, cutoff: float, ratio: int, m
                     scores = st.session_state.assessment_scores
                     if model not in scores:
                         with st.spinner("Scoring application…"):
-                            scores[model] = positive_scores(pipeline_for(run, model), inputs)[0]
+                            scores[model] = positive_scores(pipeline, inputs)[0]
                     result = threshold_view(np.array([scores[model]]), cutoff)
                     score, level, recommendation = result.loc[0, ["score", "risk_category", "decision"]]
                     st.metric("Estimated payment-difficulty probability", f"{score:.2%}", border=False)
@@ -206,7 +208,7 @@ def assessment(run: Path, schema: dict, model: str, cutoff: float, ratio: int, m
                     st.markdown(f"**{recommendation}**")
                     st.caption(f"Input source · {st.session_state.get('assessment_source', 'Submitted application')}")
                     st.caption(f"{DISPLAY_NAMES[model]} assigned {score:.2%} against a {cutoff:.2%} cutoff. {TRIAGE_HELP}")
-                    st.download_button("Download scores", result.to_csv(index=False), "scores.csv", "text/csv", on_click="ignore")
+                    st.download_button("Download scores", lambda: result.to_csv(index=False), "scores.csv", "text/csv", on_click="ignore")
                 except (OSError, ValueError, TypeError) as exc:
                     st.error(f"Unable to score this application. {exc}")
                     return
@@ -221,7 +223,7 @@ def assessment(run: Path, schema: dict, model: str, cutoff: float, ratio: int, m
             try:
                 if model not in cache:
                     with st.spinner("Preparing explanation…"):
-                        cache[model] = local_explanation(inputs, prepare_inputs(sample, schema), pipeline_for(run, model), model)
+                        cache[model] = local_explanation(inputs, prepare_inputs(sample, schema), pipeline, model)
                 signed_chart(*cache[model])
             except (OSError, ValueError, TypeError) as exc:
                 st.error(f"Unable to explain this score. {exc}")
@@ -324,7 +326,7 @@ def batch_scoring(run: Path, schema: dict, model: str, cutoff: float, models: li
     if len(result) > 250:
         st.caption("Preview shows the first 250 rows. The download includes every scored row.")
     st.caption(TRIAGE_HELP)
-    st.download_button("Download results (CSV)", result.to_csv(index=False), "scores.csv", "text/csv",
+    st.download_button("Download results (CSV)", lambda: result.to_csv(index=False), "scores.csv", "text/csv",
                        on_click="ignore", type="primary")
     st.subheader("Inspect the first application")
     inputs = st.session_state.batch_first

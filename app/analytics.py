@@ -78,6 +78,7 @@ def performance(run: Path, model: str, summary: dict) -> None:
             plot(rank_curves(data, choice, frame, model), key="ranking-curves", height=395)
             st.caption("The dashed line shows random ranking. Click a legend entry to toggle a curve. The sidebar model is emphasized.")
         else:
+            st.info("Reproduce the held-out predictions to enable interactive curves. The published curves are shown below when available.")
             name = "roc" if choice == "ROC" else "precision_recall"
             published_figure(f"{name}.png", f"Published held-out {choice} curves")
     with decisions:

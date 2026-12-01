@@ -33,18 +33,14 @@ $run = "models/smoke"
 & $py scripts/run_app.py --run $run
 ```
 
-The synthetic scores test plumbing and should be labeled as synthetic if shown.
+The synthetic fixture checks the execution path. The reported benchmark uses Home Credit.
 
-## Launch the demo with a frozen run
+## Launch a saved run
 
 Use the trusted run copied into `models/primary/` on this machine. On another machine, rebuild it or copy only the schema, saved models, settings, and aggregate metrics listed in [the model inventory](../models/README.md).
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\run_demo.ps1
+& $py -m app.launch --run models/primary
 ```
 
-The launcher validates the full run and starts `app/app.py`. Pass `-RunDir` for another trusted run and `-Python` to select another environment. You can also run `python -m streamlit run app/app.py` with the default model directory, or set `LOAN_ARTIFACTS` to override it. Open the local URL printed by Streamlit.
-
-## Archived outputs
-
-Local fitted runs are stored under `models/`. `make clean` archives default reproduction outputs under the ignored `archive/local/` directory. [Streamlit launch instructions](../README.md#run-the-ui)
+Open the local URL printed by Streamlit. Use `models/audited` for the final nine-model RiskLens interface. [Streamlit launch instructions](../README.md#run-the-ui)

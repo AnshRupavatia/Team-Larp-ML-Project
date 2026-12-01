@@ -2,7 +2,7 @@
 
 Team Larp benchmarks nine supervised pipelines on 120,000 Home Credit loan applications and serves the fitted pipelines through Streamlit.
 
-[Final report (PDF)](docs/report/REPORT.pdf) · [Rubric evidence](COMPLIANCE_MATRIX.md) · [Run the app](#run-the-ui)
+[Final report (PDF)](docs/report/REPORT.pdf) · [Run the app](#run-the-ui)
 
 ## Problem statement
 
@@ -21,7 +21,8 @@ docs/report/                 Report in Markdown, Word and PDF, plus the risk mem
 docs/rubric/                 Original course PDFs
 models/audited/              Generated nine-pipeline bundle (local, gitignored)
 notebooks/                   Reserved for notebooks; current workflow uses CLIs
-results/audited/             Final aggregate evidence, figures and UI screenshots
+results/audited/             Published aggregate metrics, tables and analysis figures
+docs/figures_for_report/     RiskLens screenshots
 results/                     Earlier seven-model course evidence
 scripts/                     App launch, browser QA and report export
 src/loan_default/            Installable benchmark package
@@ -40,7 +41,18 @@ $py = ".venv/Scripts/python.exe"
 & $py -m pytest -q
 ```
 
-On Linux or macOS, use `.venv/bin/python` and the corresponding shell syntax. The installed package is imported as `loan_default`.
+The tests that require saved bundles or holdout scores skip until you generate those local artifacts.
+
+On Linux or macOS, run the equivalent setup with Python 3.12.
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -e '.[test]'
+.venv/bin/python -m pytest -q
+```
+
+Use `.venv/bin/python` in place of `& $py` for the commands below.
 
 ## Reproduce the final run
 
@@ -48,10 +60,10 @@ From the repository root and with the real CSV in place, run these in order. Tra
 
 ```powershell
 & $py -m loan_default.audit_train
-& $py -m loan_default.audit_evaluate
+& $py -m loan_default.audit_evaluate --output artifacts/reproduced-results
 ```
 
-The existing Make targets and [legacy runbook](docs/REPRODUCTION.md) reproduce the earlier seven-model benchmark. The installable source implements both paths.
+Training and evaluation generate the local bundle under `models/audited/`. Reproduced aggregate tables go to `artifacts/reproduced-results/`. The source CSV, prepared splits, and fitted model binaries are local. [Windows reproduction runbook](docs/REPRODUCTION.md)
 
 ## Run the UI
 
@@ -65,7 +77,7 @@ Open the local URL printed by Streamlit. Choose **Risk assessment** to score the
 
 Use **Data & PCA** for training distributions, correlations and PCA variance. **Model performance** shows ranking, confusion, calibration and the efficiency frontier. **Error analysis** shows subgroup and all-model errors at published or exploratory thresholds. **Cost-sensitive policy** shows the frozen validation cutoffs and held-out policy results.
 
-[UI browser checks](app/UI_CHANGELOG.md#verification) · [Release verification](INTEGRATION_REPORT.md)
+On Windows, `run.ps1` provides the same launcher. From the repository root, run `powershell -NoProfile -ExecutionPolicy RemoteSigned -File ".\run.ps1"`.
 
 ![RiskLens overview](docs/figures_for_report/ui_overview.png)
 
@@ -75,30 +87,27 @@ Use **Data & PCA** for training distributions, correlations and PCA variance. **
 
 Logistic regression was selected by validation ROC AUC (0.6683). LightGBM led held-out ROC AUC (0.6807) and average precision (0.1642) against an 0.0807 adverse rate. A shared 0.50 cutoff caught zero adverse cases. The logistic cutoff of 0.0961, frozen on validation under the 10:1 cost assumption, caught 779 of 1,453 adverse test cases and reduced simulated cost from 807.22 to 627.67 units per thousand applications. [Final metrics](results/audited/tables/test_metrics.csv) · [Policy evidence](results/audited/tables/policies.csv)
 
-## Report and verification
+## Report
 
 - [PDF](docs/report/REPORT.pdf) · [Word](docs/report/REPORT.docx) · [Markdown](docs/report/REPORT.md)
-- [Rubric evidence](COMPLIANCE_MATRIX.md) · [Risk memo](docs/report/HEAD_OF_RISK.md)
+- [Risk memo](docs/report/HEAD_OF_RISK.md)
 
-To refresh the screenshots and report exports, install the optional report tools into your active environment. Use the installed Chrome path shown below or install Playwright Chromium and omit `--browser`.
+The report exports can be rebuilt from Markdown with the optional report requirements and Playwright Chromium.
 
 ```powershell
 & $py -m pip install -r requirements-report.txt
-$browser = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-& $py -m scripts.check_audited_ui --browser $browser
-& $py -m scripts.export_report docs/report/REPORT.md --browser $browser
+& $py -m playwright install chromium
+& $py -m scripts.export_report docs/report/REPORT.md
 ```
 
 ## Team members
 
-| Member | Contributions documented in Git |
+| Member | Roll number |
 | --- | --- |
-| Utkarsh Rastogi | Cohort preparation, source audit, preprocessing and EDA |
-| Vraj Vashi | Benchmark pipelines, training CLI, frozen scoring and PCA evidence |
-| Ansh Rupavatia | Benchmark evaluation, cost policy, UI integration and final audit |
-| Kabir Ahuja | Streamlit demo launcher and timing-sensitive feature review |
-
-See the [report contribution table](docs/report/REPORT.md#appendix-b--rubric-mapping-and-reproduction) for commit references.
+| [Team member 1] | [Roll number 1] |
+| [Team member 2] | [Roll number 2] |
+| [Team member 3] | [Roll number 3] |
+| [Team member 4] | [Roll number 4] |
 
 ## License
 
