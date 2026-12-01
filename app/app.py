@@ -719,16 +719,13 @@ def ledger_layout(fig: go.Figure, height: int = 380, margin: dict | None = None)
 def risk_ruler_html(p: float, thr: float, cls: str, vmax: float = 0.40) -> str:
     pos = lambda v: min(max(v, 0.0), vmax) / vmax * 100.0
     dot_color = {"flag": FLAG, "near": WARN, "clear": CLEAR}[cls]
-    return f"""
-    <div class="ruler">
-      <div class="track">
-        <div class="fill" style="width:{pos(p):.2f}%; background:{dot_color};"></div>
-        <div class="tick" style="left:{pos(thr):.2f}%;"><span>cutoff {thr:.3f}</span></div>
-        <div class="mark" style="left:{pos(p):.2f}%; background:{dot_color};"></div>
-      </div>
-      <div class="scale"><span>0%</span><span>{vmax:.0%}+</span></div>
-    </div>
-    """
+    return (
+        f'<div class="ruler"><div class="track">'
+        f'<div class="fill" style="width:{pos(p):.2f}%; background:{dot_color};"></div>'
+        f'<div class="tick" style="left:{pos(thr):.2f}%;"><span>cutoff {thr:.3f}</span></div>'
+        f'<div class="mark" style="left:{pos(p):.2f}%; background:{dot_color};"></div>'
+        f'</div><div class="scale"><span>0%</span><span>{vmax:.0%}+</span></div></div>'
+    )
 
 
 def plot_sidebar_distribution(scores: np.ndarray, thr: float) -> go.Figure:
@@ -1305,18 +1302,14 @@ def render_efficiency_tab(artifacts_dir: str):
     top = eff.loc[eff["roc_auc"].idxmax()]
     pareto_names = ", ".join(pareto_df["Model"].tolist())
     st.markdown(
-        f"""
-        <div class="note-box">
-          <strong>Trade-off conclusion.</strong> <strong>{top['Model']}</strong> achieves the highest held-out ROC-AUC
-          ({top['roc_auc']:.4f}, PR-AUC {top['pr_auc']:.4f}) in {top['train_s']:.2f}s of training time, while
-          <strong>{fast['Model']}</strong> trains fastest ({fast['train_s']:.2f}s, ROC-AUC {fast['roc_auc']:.4f}).
-          Along the active <em>{cost_axis.replace('_', ' ')}</em> frontier, the Pareto-optimal models are:
-          <strong>{pareto_names}</strong>. Because top histogram boosters and logistic regression all score a single
-          application in ~12–19 ms with &lt; 0.10 MB footprint (versus 70–85s training for AdaBoost/Gradient Boosting and
-          1.57 MB for Random Forest), the small accuracy edge of LightGBM / Logistic regression requires negligible extra
-          runtime or RAM for real-time underwriting.
-        </div>
-        """,
+        f'<div class="note-box"><strong>Trade-off conclusion.</strong> <strong>{top["Model"]}</strong> achieves the highest held-out ROC-AUC '
+        f'({top["roc_auc"]:.4f}, PR-AUC {top["pr_auc"]:.4f}) in {top["train_s"]:.2f}s of training time, while '
+        f'<strong>{fast["Model"]}</strong> trains fastest ({fast["train_s"]:.2f}s, ROC-AUC {fast["roc_auc"]:.4f}). '
+        f'Along the active <em>{cost_axis.replace("_", " ")}</em> frontier, the Pareto-optimal models are: '
+        f'<strong>{pareto_names}</strong>. Because top histogram boosters and logistic regression all score a single '
+        f'application in ~12–19 ms with &lt; 0.10 MB footprint (versus 70–85s training for AdaBoost/Gradient Boosting and '
+        f'1.57 MB for Random Forest), the small accuracy edge of LightGBM / Logistic regression requires negligible extra '
+        f'runtime or RAM for real-time underwriting.</div>',
         unsafe_allow_html=True,
     )
 
@@ -1529,16 +1522,14 @@ def render_errors_tab(artifacts_dir: str, selected_model: str, ratio: int, activ
         worst_label = str(worst_row[by])
         worst_miss = float(worst_row["Missed-default rate"])
         st.markdown(
-            f"""
-            <div class="note-box">
-              <strong>Takeaway.</strong> At the {ratio}:1 cutoff of {active_thr:.3f}, <strong>{DISPLAY_NAMES.get(selected_model, selected_model)}</strong>
-              misses <strong>{fn_rate:.1%}</strong> of defaulters ({fn_count:,} FN) and flags <strong>{fp_rate:.1%}</strong> of good applications ({fp_count:,} FP).
-              Within <em>{by}</em>, missed defaulters concentrate in <strong>{worst_label}</strong> ({worst_miss:.1%} missed vs. {fn_rate:.1%} overall).
-              These missed applicants appear creditworthy in static intake fields (established income/tenure or lower-risk region tiers),
-              indicating that post-application income shocks or credit-bureau leverage—omitted when timing-unverified external scores and loan amounts were excluded—drive the residual errors.
-              Pairing the validation-optimal cutoff with manual review and timestamp-verified bureau/loan-to-income intake is recommended before deployment.
-            </div>
-            """,
+            f'<div class="note-box"><strong>Takeaway.</strong> At the {ratio}:1 cutoff of {active_thr:.3f}, '
+            f'<strong>{DISPLAY_NAMES.get(selected_model, selected_model)}</strong> misses <strong>{fn_rate:.1%}</strong> '
+            f'of defaulters ({fn_count:,} FN) and flags <strong>{fp_rate:.1%}</strong> of good applications ({fp_count:,} FP). '
+            f'Within <em>{by}</em>, missed defaulters concentrate in <strong>{worst_label}</strong> '
+            f'({worst_miss:.1%} missed vs. {fn_rate:.1%} overall). '
+            'These missed applicants appear creditworthy in static intake fields (established income/tenure or lower-risk region tiers), '
+            'indicating that post-application income shocks or credit-bureau leverage—omitted when timing-unverified external scores and loan amounts were excluded—drive the residual errors. '
+            'Pairing the validation-optimal cutoff with manual review and timestamp-verified bureau/loan-to-income intake is recommended before deployment.</div>',
             unsafe_allow_html=True,
         )
 
@@ -1822,15 +1813,13 @@ def main():
                     pct = score_percentile(str(ARTIFACTS), model_id, p)
                     ctx_line = f"Riskier than {pct:.0f}% of validation applicants." if pct is not None else "Evaluated against the frozen pipeline."
                     st.markdown(
-                        f"""
-                        <div class="panel">
-                          <div class="eyebrow">Result · {DISPLAY_NAMES.get(model_id, model_id)}</div>
-                          <div class="score">{p:.1%}<small>estimated probability of payment difficulty</small></div>
-                          {risk_ruler_html(p, float(thr), cls)}
-                          <div class="verdict {cls}">{verdict}</div>
-                          <div class="ctx">{ctx_line}</div>
-                        </div>
-                        """,
+                        f'<div class="panel">'
+                        f'<div class="eyebrow">Result · {DISPLAY_NAMES.get(model_id, model_id)}</div>'
+                        f'<div class="score">{p:.1%}<small>estimated probability of payment difficulty</small></div>'
+                        f'{risk_ruler_html(p, float(thr), cls)}'
+                        f'<div class="verdict {cls}">{verdict}</div>'
+                        f'<div class="ctx">{ctx_line}</div>'
+                        f'</div>',
                         unsafe_allow_html=True,
                     )
                     st.markdown('<div class="subhead">What moves this score</div>', unsafe_allow_html=True)
