@@ -55,13 +55,15 @@ The existing Make targets and [legacy runbook](docs/REPRODUCTION.md) reproduce t
 
 ## Run the UI
 
-After training and evaluating the audited bundle, start Streamlit from the repository root.
+After training and evaluating the audited bundle, start RiskLens from the repository root. The launcher loads the project’s light Streamlit theme.
 
 ```powershell
-& $py scripts/run_app.py --run models/audited
+& $py -m app.launch --run models/audited
 ```
 
-Open the local URL printed by Streamlit. Choose a model and score the example or edit its fields. Adjust the flag cutoff and cost ratio. Enable comparison and explanation before scoring to see all model scores for the first row and the selected model’s local explanation. Download the example CSV for batch inputs and open the test chart panel for ROC and confusion matrices.
+Open the local URL printed by Streamlit. Choose **Risk assessment** to score the example or enter an application, and use the sidebar to switch models or thresholds. Open **Why this prediction?** for a local explanation or compare all nine scores. **Batch scoring** provides the input template, upload, and results download. **Model performance**, **Cost-sensitive policy**, and **Explainability** show the benchmark evidence and simulated policy results.
+
+The [UI changelog](app/UI_CHANGELOG.md) includes the browser check and screenshot command for RiskLens. The published report screenshots show the original interface.
 
 ## Results summary
 
