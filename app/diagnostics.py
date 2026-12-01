@@ -9,7 +9,7 @@ from plotly.subplots import make_subplots
 import streamlit as st
 
 from app.charts import ORANGE, OUTCOMES, RED, TEAL, heatmap, outcome_histogram, plot
-from app.components import cards, heading
+from app.components import cards, heading, published_figure
 from app.services import DISPLAY_NAMES, EVIDENCE, artifact, report_table
 from loan_default.config import AUDIT_SPLITS
 
@@ -78,7 +78,7 @@ def data_insights(summary: dict, pca_target: float) -> None:
                    f"Median for payment difficulty {medians.get(1, float('nan')):,.2f}. "
                    "The chart omits missing values and shows the central 98% of the combined distribution.")
     else:
-        st.image(str(EVIDENCE / "figures" / "eda" / "feature_distributions.png"), caption="Published training feature distributions")
+        published_figure("eda/feature_distributions.png", "Published training feature distributions")
     st.subheader("Feature relationships and PCA")
     correlation, variance = st.tabs(["Correlation heatmap", "PCA variance"])
     with correlation:

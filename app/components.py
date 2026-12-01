@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 
 from app.services import (
-    DISPLAY_NAMES, FIELD_RULES, artifact, demo_row, local_explanation, pipeline_for, prepare_inputs,
+    DISPLAY_NAMES, EVIDENCE, FIELD_RULES, artifact, demo_row, local_explanation, pipeline_for, prepare_inputs,
     read_uploaded_csv, report_table, scores_in_batches, threshold_view, validate_fields, validation_cost,
 )
 
@@ -38,6 +38,14 @@ def footer() -> None:
 def heading(title: str, subtitle: str) -> None:
     st.title(title)
     st.caption(subtitle)
+
+
+def published_figure(name: str, caption: str) -> None:
+    path = EVIDENCE / "figures" / name
+    if path.is_file():
+        st.image(str(path), caption=caption)
+    else:
+        st.info(f"{caption} are unavailable in this checkout.")
 
 
 def chart(fig, height: int = 280) -> None:
@@ -282,11 +290,14 @@ def batch_scoring(run: Path, schema: dict, model: str, cutoff: float, models: li
     try:
         ident = (model, sha256(payload).hexdigest())
         if st.session_state.get("batch_ident") != ident:
-            inputs = prepare_inputs(read_uploaded_csv(payload), schema)
-            validate_fields(inputs)
-            bar = st.progress(0, "Scoring applications…")
-            values = scores_in_batches(inputs, pipeline_for(run, model), bar.progress)
-            bar.empty()
+            bar = st.progress(0, "Validating applications…")
+            try:
+                inputs = prepare_inputs(read_uploaded_csv(payload), schema)
+                validate_fields(inputs)
+                bar.progress(0, "Scoring applications…")
+                values = scores_in_batches(inputs, pipeline_for(run, model), bar.progress)
+            finally:
+                bar.empty()
             st.session_state.update(batch_ident=ident, batch_scores=values, batch_first=inputs.iloc[:1].copy(),
                                     batch_comparison={model: values[0]}, batch_explanations={})
         result = threshold_view(st.session_state.batch_scores, cutoff)

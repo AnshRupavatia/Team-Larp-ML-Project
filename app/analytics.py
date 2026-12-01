@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from app.charts import outcome_histogram, plot, rank_curves
-from app.components import INK, TEAL, cards, chart, heading
+from app.components import INK, TEAL, cards, chart, heading, published_figure
 from app.diagnostics import model_efficiency, read_columns
 from app.services import (
     DISPLAY_NAMES, EVIDENCE, artifact, comparison_curves, feature_weights, grouped_summary,
@@ -79,7 +79,7 @@ def performance(run: Path, model: str, summary: dict) -> None:
             st.caption("The dashed line shows random ranking. Click a legend entry to toggle a curve. The sidebar model is emphasized.")
         else:
             name = "roc" if choice == "ROC" else "precision_recall"
-            st.image(str(EVIDENCE / "figures" / f"{name}.png"), caption=f"Published held-out {choice} curves")
+            published_figure(f"{name}.png", f"Published held-out {choice} curves")
     with decisions:
         selected = st.selectbox("Confusion matrix model", frame.model_id.tolist(), index=frame.model_id.tolist().index(model),
                                 format_func=DISPLAY_NAMES.get, key="matrix_model", persist_state="session")
@@ -97,6 +97,8 @@ def performance(run: Path, model: str, summary: dict) -> None:
                 distribution.add_vline(x=float(row.threshold), line_dash="dot", annotation_text=f"Cutoff {row.threshold:.2f}")
                 distribution.update_xaxes(tickformat=".0%")
                 plot(distribution, key="held-out-score-distribution", height=285)
+            else:
+                st.info("Reproduce the held-out predictions to view the score distribution. The published counts remain available.")
         st.caption(f"Fixed benchmark cutoff {row.threshold:.2f}. The interactive screening threshold is used on the scoring pages.")
     with calibration:
         st.subheader("Probability calibration")
@@ -104,12 +106,15 @@ def performance(run: Path, model: str, summary: dict) -> None:
         values = data.loc[data.model_id.eq(model), ["method", "brier", "log_loss"]]
         st.dataframe(values, hide_index=True, column_config={"method": "Method", "brier": number("Brier loss"),
                     "log_loss": number("Log loss")})
-        st.image(str(EVIDENCE / "figures" / "calibration.png"), caption="Published holdout reliability diagrams for all models")
+        published_figure("calibration.png", "Published holdout reliability diagrams for all models")
         st.caption("Calibration maps were fit on validation. The screening tool shows raw pipeline scores.")
     with efficiency:
         st.subheader("Runtime and stability")
         model_efficiency()
         with st.expander("Cross-validation stability"):
+            if not (EVIDENCE / "tables" / "cv_search.csv").is_file():
+                st.info("Published cross-validation scores are unavailable in this checkout.")
+                return
             data = labelled(report_table("cv_search").loc[lambda rows: rows.selected])
             st.dataframe(data[["model", "folds", "roc_auc_mean", "roc_auc_std"]], hide_index=True,
                          column_config={"model": "Model", "folds": "Folds", "roc_auc_mean": number("Mean ROC AUC"),
@@ -181,18 +186,18 @@ def explainability(run: Path, model: str) -> None:
     with right, st.container(border=True):
         st.subheader("SHAP summary")
         data = AUDIT_SPLITS / "test_borrowers.csv"
-        if model == "xgboost":
+        if model == "xgboost" and (EVIDENCE / "tables" / "xgboost_shap.csv").is_file():
             values = report_table("xgboost_shap").head(10).rename(columns={"encoded_feature": "feature", "mean_absolute_shap": "impact"})
             caption = "Published XGBoost TreeSHAP magnitudes on the held-out sample, in raw log-odds."
             unit = "Mean absolute TreeSHAP"
-        elif data.is_file():
+        elif model != "xgboost" and data.is_file():
             file = run / MODELS_SUBDIR / f"{model}.joblib"
             with st.spinner("Preparing the cached SHAP summary…"):
                 values = grouped_summary(run, model, data, data.stat().st_mtime_ns, file.stat().st_mtime_ns)
             caption = "Exact grouped Shapley values on 24 seeded held-out rows relative to the example baseline. Five encoded inputs are displayed individually and the rest as one group."
             unit = "Mean absolute contribution · percentage points"
         else:
-            st.info("The prepared held-out split is needed for this summary. The fitted importance chart remains available.")
+            st.info("The published SHAP summary or prepared held-out split is unavailable. The fitted importance chart remains available.")
             return
         chart(alt.Chart(values).mark_bar(color="#296a80", cornerRadiusEnd=4).encode(
             x=alt.X("impact:Q", title=unit), y=alt.Y("feature:N", title=None, sort="-x"),
@@ -224,4 +229,4 @@ def methodology(summary: dict, models: list[str]) -> None:
                  "The app is for educational use. Real deployment would require later-cohort validation, verified feature timing and governance.")
         left, right = st.columns(2)
         left.link_button("Repository README", f"{REPOSITORY}#readme")
-        right.link_button("Technical report and team credits", f"{REPOSITORY}/blob/main/docs/report/REPORT.pdf")
+        right.link_button("Technical report", f"{REPOSITORY}/blob/main/docs/report/REPORT.pdf")

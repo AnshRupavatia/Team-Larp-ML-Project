@@ -148,7 +148,7 @@ def exercise(page, run: Path, folder: Path) -> None:
     expect(page.get_by_text("Published XGBoost TreeSHAP", exact=False)).to_be_visible()
     capture(page, folder, "explainability")
     go(page, "About & methodology")
-    expect(page.get_by_role("link", name="Technical report and team credits")).to_be_visible()
+    expect(page.get_by_role("link", name="Technical report", exact=True)).to_be_visible()
     capture(page, folder, "about")
 
 
@@ -199,7 +199,7 @@ def main() -> None:
             psutil.wait_procs(children, timeout=3)
             if process.poll() is None:
                 process.terminate()
-    print("Verified all seven views, nine models, threshold boundaries, persistent inputs, CSV parity, and narrow layout.")
+    print("Verified seven core views, nine models, threshold boundaries, persistent inputs, CSV parity, and narrow layout.")
 
 
 if __name__ == "__main__":

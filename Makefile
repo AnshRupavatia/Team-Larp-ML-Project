@@ -9,9 +9,9 @@ DATA ?= data/raw/application_train.csv
 PROFILE ?= home_credit
 SPLITS ?= data/processed/primary
 RUN ?= models/reproduced
-DEMO_RUN ?= models/primary
+UI_RUN ?= models/audited
 
-.PHONY: setup data train evaluate app report test clean
+.PHONY: setup reproduce data train evaluate app report test
 
 setup:
 	$(PYTHON) -m venv .venv
@@ -29,7 +29,11 @@ evaluate:
 	"$(VENV_PYTHON)" scripts/run_evaluation.py --profile "$(PROFILE)" --splits "$(SPLITS)" --run "$(RUN)"
 
 app:
-	"$(VENV_PYTHON)" scripts/run_app.py --run "$(DEMO_RUN)"
+	"$(VENV_PYTHON)" -m app.launch --run "$(UI_RUN)"
+
+reproduce:
+	"$(VENV_PYTHON)" -m loan_default.audit_train --raw "$(DATA)"
+	"$(VENV_PYTHON)" -m loan_default.audit_evaluate --output artifacts/reproduced-results
 
 report:
 	@echo "Final benchmark report: docs/report/REPORT.pdf"
@@ -37,6 +41,3 @@ report:
 
 test:
 	"$(VENV_PYTHON)" -m pytest -q
-
-clean:
-	"$(VENV_PYTHON)" scripts/archive_generated.py
