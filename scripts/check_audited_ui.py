@@ -16,7 +16,9 @@ import numpy as np
 import pandas as pd
 from playwright.sync_api import expect, sync_playwright
 
-from app.app import demo_row, score_input
+from archive.app_before_redesign.app import demo_row, score_input
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def exercise(page, run, figures):
@@ -94,7 +96,7 @@ def main():
     url = f"http://127.0.0.1:{port}"
     env = dict(os.environ, LOAN_ARTIFACTS=str(args.run.resolve()), STREAMLIT_GLOBAL_DEVELOPMENT_MODE="false",
                STREAMLIT_BROWSER_GATHER_USAGE_STATS="false")
-    command = [str(args.server_python), "-m", "streamlit", "run", "app/app.py",
+    command = [str(args.server_python), "-m", "streamlit", "run", str(ROOT / "archive" / "app_before_redesign" / "app.py"),
                "--server.headless", "true", "--server.port", port, "--server.address", "127.0.0.1"]
     with subprocess.Popen(command, env=env) as server:
         try:
