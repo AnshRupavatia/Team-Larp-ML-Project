@@ -109,10 +109,10 @@ The report exports can be rebuilt from Markdown with the optional report require
 
 | Member | Roll number |
 | --- | --- |
-| [Team member 1] | [Roll number 1] |
-| [Team member 2] | [Roll number 2] |
-| [Team member 3] | [Roll number 3] |
-| [Team member 4] | [Roll number 4] |
+| Utkarsh Rastogi | BT2024119 |
+| Vraj Vashi | BT2024062 |
+| Ansh Rupavatia | IMT2024057 |
+| Kabir Ahuja | BT2024004 |
 
 ## License
 

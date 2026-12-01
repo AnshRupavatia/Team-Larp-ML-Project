@@ -4,15 +4,15 @@
 
 **Team Larp**
 
-**[Course name]** · **[Submission date]**
+Final technical report · 30 November 2026
 
-[Team member 1] · [Roll number 1]
+Utkarsh Rastogi · Roll number - BT2024119
 
-[Team member 2] · [Roll number 2]
+Vraj Vashi · Roll number - BT2024062
 
-[Team member 3] · [Roll number 3]
+Ansh Rupavatia · Roll number - IMT2024057
 
-[Team member 4] · [Roll number 4]
+Kabir Ahuja · Roll number - BT2024004
 
 **Dataset** Home Credit Default Risk
 
